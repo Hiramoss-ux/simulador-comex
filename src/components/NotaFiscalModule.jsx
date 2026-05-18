@@ -89,7 +89,7 @@ function buildNFeXml(notaFiscal) {
   }).join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- XML de pratica operacional gerado pelo Simulador COMEX. -->
+<!-- XML de prática operacional gerado pelo Simulador COMEX. -->
 <nfeProc versao="4.00" xmlns="http://www.portalfiscal.inf.br/nfe">
   <NFe>
     <infNFe Id="NFe${escapeXml(notaFiscal.chave)}" versao="4.00">
@@ -197,7 +197,7 @@ function buildInitialForm(activeOperation, activeEmpresa, activeEmpresaExterior)
     numero,
     serie,
     dataEmissao: new Date().toISOString().slice(0, 10),
-    naturezaOperacao: isExport ? 'Venda de mercadoria para exportacao' : 'Entrada de mercadoria importada',
+    naturezaOperacao: isExport ? 'Venda de mercadoria para exportação' : 'Entrada de mercadoria importada',
     cfop: isExport ? '7.101' : '3.101',
     emitenteNome: empresaBR?.razaoSocial || '',
     emitenteCnpj: empresaBR?.cnpj || '',
@@ -222,7 +222,7 @@ function validateForm(formData) {
     errors.cfop = 'Importacao deve usar CFOP iniciado por 3';
   }
   if (!formData.itens.some(item => item.descricao && Number(item.valorTotal || 0) > 0)) {
-    errors.itens = 'Adicione pelo menos um item com descricao e valor';
+    errors.itens = 'Adicione pelo menos um item com descrição e valor';
   }
   return errors;
 }
@@ -310,7 +310,7 @@ export default function NotaFiscalModule({
     saveDocument?.('notaFiscal', notaFiscal);
     addOperationEvent?.({
       tipo: 'DOCUMENTO',
-      descricao: `NF-e ${notaFiscal.numero}/${notaFiscal.serie} autorizada e vinculada a operacao ${activeOperation?.id || 'atual'}.`,
+      descricao: `NF-e ${notaFiscal.numero}/${notaFiscal.serie} autorizada e vinculada à operação ${activeOperation?.id || 'atual'}.`,
     });
     setLastGeneratedKey(chave);
   };
@@ -360,13 +360,13 @@ export default function NotaFiscalModule({
         { label: 'Chave', value: chave },
         { label: 'Data emissao', value: formData.dataEmissao },
         { label: 'Tipo', value: formData.tipo },
-        { label: 'Operacao', value: activeOperation?.id || '-' },
+        { label: 'Operação', value: activeOperation?.id || '-' },
       ],
       sections: [
         {
           title: 'Identificacao',
           rows: [
-            { label: 'Natureza da operacao', value: formData.naturezaOperacao },
+            { label: 'Natureza da operação', value: formData.naturezaOperacao },
             { label: 'CFOP', value: formData.cfop },
             { label: 'Emitente', value: formData.emitenteNome },
             { label: 'CNPJ emitente', value: formData.emitenteCnpj },
@@ -379,7 +379,7 @@ export default function NotaFiscalModule({
         {
           title: 'Itens da NF-e',
           columns: [
-            { key: 'descricao', label: 'Descricao', width: 40 },
+            { key: 'descricao', label: 'Descrição', width: 40 },
             { key: 'ncm', label: 'NCM', width: 12 },
             { key: 'quantidade', label: 'Qtd', width: 10 },
             { key: 'valorUnitario', label: 'Unitario', width: 14 },
@@ -411,7 +411,7 @@ export default function NotaFiscalModule({
           </p>
           {activeOperation && (
             <div style={{ fontSize: 12, color: '#555', marginTop: 6 }}>
-              Operacao vinculada: <strong>{activeOperation.id}</strong> ({activeOperation.tipo})
+              Operação vinculada: <strong>{activeOperation.id}</strong> ({activeOperation.tipo})
             </div>
           )}
         </div>
@@ -432,7 +432,7 @@ export default function NotaFiscalModule({
         <div className="gov-alert gov-alert-info" style={{ marginBottom: 16 }}>
           <FileText size={16} />
           <span>
-            NF-e ja vinculada: <strong>{existingNFe.numero}/{existingNFe.serie}</strong> - chave {existingNFe.chave}
+            NF-e já vinculada: <strong>{existingNFe.numero}/{existingNFe.serie}</strong> - chave {existingNFe.chave}
           </span>
         </div>
       )}
@@ -468,7 +468,7 @@ export default function NotaFiscalModule({
               </select>
             </div>
             <div className="gov-field">
-              <label className="gov-label gov-label-req">Numero</label>
+              <label className="gov-label gov-label-req">Número</label>
               <input className={`gov-input ${errors.numero ? 'error' : ''}`} value={formData.numero} onChange={e => updateField('numero', e.target.value)} />
               {errors.numero && <div className="gov-field-error">{errors.numero}</div>}
             </div>
@@ -485,7 +485,7 @@ export default function NotaFiscalModule({
 
           <div className="gov-form-row cols-2" style={{ marginTop: 12 }}>
             <div className="gov-field">
-              <label className="gov-label gov-label-req">Natureza da operacao</label>
+              <label className="gov-label gov-label-req">Natureza da operação</label>
               <input className="gov-input" value={formData.naturezaOperacao} onChange={e => updateField('naturezaOperacao', e.target.value)} />
             </div>
             <div className="gov-field">
@@ -548,7 +548,7 @@ export default function NotaFiscalModule({
           {formData.itens.map(item => (
             <div key={item.id} className="gov-form-row cols-5" style={{ marginBottom: 8 }}>
               <div className="gov-field">
-                <input className="gov-input" placeholder="Descricao" value={item.descricao} onChange={e => updateItem(item.id, 'descricao', e.target.value)} />
+                <input className="gov-input" placeholder="Descrição" value={item.descricao} onChange={e => updateItem(item.id, 'descricao', e.target.value)} />
               </div>
               <div className="gov-field">
                 <input className="gov-input" placeholder="NCM" value={item.ncm} onChange={e => updateItem(item.id, 'ncm', e.target.value)} />

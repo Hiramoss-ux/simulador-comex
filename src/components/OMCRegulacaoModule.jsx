@@ -93,11 +93,11 @@ export default function OMCRegulacaoModule({ activeOperation, navigateTo }) {
     <div className="fade-in">
       <div style={{ marginBottom: 20 }}>
         <h2 style={{ fontSize: 18, fontWeight: 800, color: '#071D41', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Globe size={20} color="#1351B4" /> OMC e Regulacao Internacional
+          <Globe size={20} color="#1351B4" /> OMC e Regulação Internacional
         </h2>
         <p style={{ fontSize: 13, color: '#666', marginTop: 4, maxWidth: 980 }}>
-          Laboratorio da Disciplina 1: aprenda a transformar regras multilaterais em decisao operacional de importacao,
-          exportacao, custo, documento, origem e risco.
+          Laboratório da Disciplina 1: aprenda a transformar regras multilaterais em decisão operacional de importação,
+          exportação, custo, documento, origem e risco.
         </p>
       </div>
 
@@ -113,14 +113,14 @@ export default function OMCRegulacaoModule({ activeOperation, navigateTo }) {
           <div className="gov-card-body">
             <Badge color="#0C5621" background="#DCEFD8">Matriz</Badge>
             <h3 style={{ margin: '8px 0 4px', color: '#071D41', fontSize: 22 }}>{ACORDOS_OMC.length}</h3>
-            <p style={{ color: '#555', fontSize: 12 }}>acordos-chave para classificar riscos de bens, servicos e propriedade intelectual.</p>
+            <p style={{ color: '#555', fontSize: 12 }}>acordos-chave para classificar riscos de bens, serviços e propriedade intelectual.</p>
           </div>
         </div>
         <div className="gov-card">
           <div className="gov-card-body">
-            <Badge color="#92400E" background="#FDE68A">Operacao ativa</Badge>
+            <Badge color="#92400E" background="#FDE68A">Operação ativa</Badge>
             <h3 style={{ margin: '8px 0 4px', color: '#071D41', fontSize: 22 }}>{activeOperation?.id || 'sem OP'}</h3>
-            <p style={{ color: '#555', fontSize: 12 }}>{docsCount} documento(s) ja salvos podem virar evidencia na avaliacao IA.</p>
+            <p style={{ color: '#555', fontSize: 12 }}>{docsCount} documento(s) já salvos podem virar evidência na avaliação IA.</p>
           </div>
         </div>
       </div>
@@ -226,7 +226,7 @@ export default function OMCRegulacaoModule({ activeOperation, navigateTo }) {
               <Badge>Perfil sugerido</Badge>
               <h3 style={{ color: '#071D41', margin: '8px 0 6px', fontSize: 18 }}>{cenario.titulo}</h3>
               <p style={{ color: '#333', fontSize: 13, lineHeight: 1.6 }}>
-                Tipo: {tipoOperacao === 'EXPORTACAO' ? 'exportacao' : 'importacao'}. Use esta leitura como primeiro filtro,
+                Tipo: {tipoOperacao === 'EXPORTACAO' ? 'exportação' : 'importação'}. Use esta leitura como primeiro filtro,
                 depois valide com NCM, origem, destino e tratamento administrativo.
               </p>
             </div>
@@ -336,7 +336,7 @@ export default function OMCRegulacaoModule({ activeOperation, navigateTo }) {
           <div>
             <h3 style={{ color: '#071D41', fontSize: 16, marginBottom: 4 }}>Proximo passo recomendado</h3>
             <p style={{ color: '#555', fontSize: 13 }}>
-              Use este laboratorio, gere sua matriz regulatoria e envie a evidencia na Disciplina 1 do Modo Treinamento Guiado.
+              Use este laboratório, gere sua matriz regulatória e envie a evidência na Disciplina 1 do Modo Treinamento Guiado.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

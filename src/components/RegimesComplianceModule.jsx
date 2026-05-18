@@ -5,18 +5,18 @@ const REGIME_TEMPLATES = [
   {
     id: 'DRAWBACK',
     nome: 'Drawback',
-    tipo: 'Incentivo a exportacao',
+    tipo: 'Incentivo à exportação',
     aplicacao: 'Suspensao ou isencao de tributos em insumos usados em produto exportado.',
     prazo: 365,
     requisitos: [
-      'Vincular insumos importados ou nacionais ao compromisso de exportacao.',
-      'Controlar saldo, prazo e comprovacao das exportacoes.',
-      'Manter rastreabilidade entre compra, producao e exportacao.',
+      'Vincular insumos importados ou nacionais ao compromisso de exportação.',
+      'Controlar saldo, prazo e comprovação das exportações.',
+      'Manter rastreabilidade entre compra, produção e exportação.',
     ],
     riscos: [
-      'Nao comprovar exportacao no prazo.',
-      'Divergencia entre insumo autorizado e produto exportado.',
-      'Perda do beneficio com cobranca de tributos e encargos.',
+      'Não comprovar exportação no prazo.',
+      'Divergência entre insumo autorizado e produto exportado.',
+      'Perda do benefício com cobrança de tributos e encargos.',
     ],
     scoreBase: 78,
   },
@@ -24,17 +24,17 @@ const REGIME_TEMPLATES = [
     id: 'RECOF_SPED',
     nome: 'RECOF / RECOF-SPED',
     tipo: 'Regime industrial especial',
-    aplicacao: 'Suspende tributos em importacoes ou compras internas para industrializacao e posterior exportacao ou venda local.',
+    aplicacao: 'Suspende tributos em importações ou compras internas para industrialização e posterior exportação ou venda local.',
     prazo: 365,
     requisitos: [
-      'Escrituracao digital consistente e controles de estoque robustos.',
-      'Processo produtivo rastreavel por item, lote e destino.',
-      'Regularidade fiscal e aduaneira da empresa beneficiaria.',
+      'Escrituração digital consistente e controles de estoque robustos.',
+      'Processo produtivo rastreável por item, lote e destino.',
+      'Regularidade fiscal e aduaneira da empresa beneficiária.',
     ],
     riscos: [
       'Controle de estoque insuficiente.',
       'Destinacao local sem recolhimento correto.',
-      'Divergencias entre SPED, notas fiscais e declaracoes aduaneiras.',
+      'Divergências entre SPED, notas fiscais e declarações aduaneiras.',
     ],
     scoreBase: 68,
   },
@@ -46,11 +46,11 @@ const REGIME_TEMPLATES = [
     prazo: 180,
     requisitos: [
       'Comprovar finalidade temporaria do bem.',
-      'Definir prazo de permanencia e plano de reexportacao.',
+      'Definir prazo de permanência e plano de reexportação.',
       'Controlar garantias, termo de responsabilidade e baixa do regime.',
     ],
     riscos: [
-      'Nao reexportar ou nacionalizar no prazo.',
+      'Não reexportar ou nacionalizar no prazo.',
       'Uso do bem fora da finalidade declarada.',
       'Garantia insuficiente para cobertura tributaria.',
     ],
@@ -60,7 +60,7 @@ const REGIME_TEMPLATES = [
     id: 'ENTREPOSTO_ADUANEIRO',
     nome: 'Entreposto Aduaneiro',
     tipo: 'Armazenagem sob controle aduaneiro',
-    aplicacao: 'Armazena mercadoria estrangeira com suspensao tributaria ate nacionalizacao, reexportacao ou outro destino.',
+    aplicacao: 'Armazena mercadoria estrangeira com suspensão tributária até nacionalização, reexportação ou outro destino.',
     prazo: 365,
     requisitos: [
       'Operador/recinto habilitado e controles de inventario.',
@@ -69,7 +69,7 @@ const REGIME_TEMPLATES = [
     ],
     riscos: [
       'Vencimento de prazo sem destinacao.',
-      'Divergencia fisica em inventario.',
+      'Divergência física em inventário.',
       'Custos de armazenagem consumirem o ganho financeiro.',
     ],
     scoreBase: 70,
@@ -78,17 +78,17 @@ const REGIME_TEMPLATES = [
     id: 'OEA',
     nome: 'OEA',
     tipo: 'Compliance e facilidades',
-    aplicacao: 'Programa de Operador Economico Autorizado com foco em conformidade, seguranca e facilidades aduaneiras.',
+    aplicacao: 'Programa de Operador Econômico Autorizado com foco em conformidade, segurança e facilidades aduaneiras.',
     prazo: 0,
     requisitos: [
-      'Historico de conformidade aduaneira e fiscal.',
-      'Gestao de riscos, controles internos e seguranca da cadeia logistica.',
-      'Procedimentos documentados e evidencias auditaveis.',
+      'Histórico de conformidade aduaneira e fiscal.',
+      'Gestão de riscos, controles internos e segurança da cadeia logística.',
+      'Procedimentos documentados e evidências auditáveis.',
     ],
     riscos: [
-      'Processos sem evidencias formais.',
+      'Processos sem evidências formais.',
       'Baixa maturidade de controles internos.',
-      'Dependencia de pessoas-chave sem procedimento documentado.',
+      'Dependência de pessoas-chave sem procedimento documentado.',
     ],
     scoreBase: 64,
   },
@@ -96,17 +96,17 @@ const REGIME_TEMPLATES = [
     id: 'RADAR',
     nome: 'RADAR / Habilitacao Siscomex',
     tipo: 'Habilitacao operacional',
-    aplicacao: 'Capacidade de operar no comercio exterior conforme modalidade, capacidade financeira e perfil de risco.',
+    aplicacao: 'Capacidade de operar no comércio exterior conforme modalidade, capacidade financeira e perfil de risco.',
     prazo: 0,
     requisitos: [
-      'Empresa ativa, regular e com capacidade operacional compativel.',
-      'Documentacao societaria, fiscal e financeira coerente.',
-      'Monitorar limites e modalidade de habilitacao.',
+      'Empresa ativa, regular e com capacidade operacional compatível.',
+      'Documentação societária, fiscal e financeira coerente.',
+      'Monitorar limites e modalidade de habilitação.',
     ],
     riscos: [
       'Limite financeiro incompatibil com o volume planejado.',
       'Inconsistencia cadastral ou societaria.',
-      'Operacao acima da capacidade declarada.',
+      'Operação acima da capacidade declarada.',
     ],
     scoreBase: 74,
   },
@@ -218,7 +218,7 @@ function calculateSimulation(formData, activeOperation) {
       ? 'Candidato forte para aprofundar com consultoria/regra oficial.'
       : score >= 50
         ? 'Candidato moderado: completar dados e controles antes de solicitar.'
-        : 'Nao recomendado no estado atual: alto risco ou dados insuficientes.',
+        : 'Não recomendado no estado atual: alto risco ou dados insuficientes.',
   };
 }
 
@@ -287,10 +287,10 @@ export default function RegimesComplianceModule({
     saveDocument?.('regimesCompliance', payload, { append: true });
     addOperationEvent?.({
       tipo: 'REGIME',
-      descricao: `Analise ${template.nome} salva com status ${simulation.status} e score ${simulation.score}.`,
+      descricao: `Análise ${template.nome} salva com status ${simulation.status} e score ${simulation.score}.`,
     });
     setFormData(payload);
-    setSavedMessage(`Analise ${template.nome} salva na operacao ativa.`);
+    setSavedMessage(`Análise ${template.nome} salva na operação ativa.`);
   };
 
   return (
@@ -303,12 +303,12 @@ export default function RegimesComplianceModule({
           </p>
           {activeOperation && (
             <div style={{ fontSize: 12, color: '#555', marginTop: 6 }}>
-              Operacao vinculada: <strong>{activeOperation.id}</strong> ({activeOperation.tipo})
+              Operação vinculada: <strong>{activeOperation.id}</strong> ({activeOperation.tipo})
             </div>
           )}
         </div>
         <button className="gov-btn gov-btn-success gov-btn-lg" onClick={saveAnalysis}>
-          <Save size={16} /> Salvar analise
+          <Save size={16} /> Salvar análise
         </button>
       </div>
 
@@ -366,11 +366,11 @@ export default function RegimesComplianceModule({
                   <input className="gov-input" value={formData.beneficiario} onChange={e => updateField('beneficiario', e.target.value)} />
                 </div>
                 <div className="gov-field">
-                  <label className="gov-label">Operacao referencia</label>
+                  <label className="gov-label">Operação referência</label>
                   <input className="gov-input" value={formData.operacaoReferencia} onChange={e => updateField('operacaoReferencia', e.target.value)} />
                 </div>
                 <div className="gov-field">
-                  <label className="gov-label">Data da analise</label>
+                  <label className="gov-label">Data da análise</label>
                   <input type="date" className="gov-input" value={formData.dataAnalise} onChange={e => updateField('dataAnalise', e.target.value)} />
                 </div>
               </div>
@@ -385,7 +385,7 @@ export default function RegimesComplianceModule({
                   <input type="number" className="gov-input" value={formData.valorBase} onChange={e => updateField('valorBase', e.target.value)} />
                 </div>
                 <div className="gov-field">
-                  <label className="gov-label">% destinado a exportacao</label>
+                  <label className="gov-label">% destinado à exportação</label>
                   <input type="number" className="gov-input" value={formData.percentualExportacao} onChange={e => updateField('percentualExportacao', e.target.value)} />
                 </div>
                 <div className="gov-field">
@@ -430,12 +430,12 @@ export default function RegimesComplianceModule({
 
           <div className="gov-card">
             <div className="gov-card-header">
-              <h3>Historico salvo na operacao</h3>
-              <span className="gov-badge gov-badge-neutral">{history.length} analise(s)</span>
+              <h3>Histórico salvo na operação</h3>
+              <span className="gov-badge gov-badge-neutral">{history.length} análise(s)</span>
             </div>
             <div className="gov-card-body">
               {history.length === 0 ? (
-                <div style={{ color: '#666', fontSize: 13 }}>Nenhuma analise salva ainda.</div>
+                <div style={{ color: '#666', fontSize: 13 }}>Nenhuma análise salva ainda.</div>
               ) : (
                 <table className="gov-table">
                   <thead>
@@ -467,7 +467,7 @@ export default function RegimesComplianceModule({
         <div style={{ display: 'grid', gap: 16 }}>
           <div className="gov-card">
             <div className="gov-card-header">
-              <h3>Simulacao</h3>
+              <h3>Simulação</h3>
               <ShieldAlert size={18} color="#1351B4" />
             </div>
             <div className="gov-card-body">

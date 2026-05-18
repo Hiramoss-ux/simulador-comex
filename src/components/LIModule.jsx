@@ -273,7 +273,7 @@ export default function LIModule({
           </p>
           {activeOperation && (
             <div style={{ fontSize: 12, color: '#555', marginTop: 6 }}>
-              Operacao vinculada: <strong>{activeOperation.id}</strong> ({activeOperation.tipo})
+              Operação vinculada: <strong>{activeOperation.id}</strong> ({activeOperation.tipo})
             </div>
           )}
         </div>

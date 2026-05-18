@@ -49,7 +49,7 @@ function calcularZopa({ papel, limiteAceitavel, limiteContraparte }) {
   if (!nossoLimite || !limiteOutro) {
     return {
       existe: false,
-      texto: 'Preencha seu limite aceitavel e o limite estimado da contraparte.',
+      texto: 'Preencha seu limite aceitável e o limite estimado da contraparte.',
       faixa: '',
     };
   }
@@ -59,8 +59,8 @@ function calcularZopa({ papel, limiteAceitavel, limiteContraparte }) {
     return {
       existe,
       texto: existe
-        ? 'Ha ZOPA: o maximo estimado do comprador cobre seu minimo aceitavel.'
-        : 'Nao ha ZOPA aparente: o maximo estimado do comprador esta abaixo do seu minimo.',
+        ? 'Há ZOPA: o máximo estimado do comprador cobre seu mínimo aceitável.'
+        : 'Não há ZOPA aparente: o máximo estimado do comprador está abaixo do seu mínimo.',
       faixa: existe ? `${nossoLimite.toLocaleString('pt-BR')} a ${limiteOutro.toLocaleString('pt-BR')}` : '',
     };
   }
@@ -69,8 +69,8 @@ function calcularZopa({ papel, limiteAceitavel, limiteContraparte }) {
   return {
     existe,
     texto: existe
-      ? 'Ha ZOPA: seu maximo aceitavel cobre o minimo estimado do vendedor.'
-      : 'Nao ha ZOPA aparente: seu maximo esta abaixo do minimo estimado do vendedor.',
+      ? 'Há ZOPA: seu máximo aceitável cobre o mínimo estimado do vendedor.'
+      : 'Não há ZOPA aparente: seu máximo está abaixo do mínimo estimado do vendedor.',
     faixa: existe ? `${limiteOutro.toLocaleString('pt-BR')} a ${nossoLimite.toLocaleString('pt-BR')}` : '',
   };
 }
@@ -158,9 +158,9 @@ export default function NegociacaoInternacionalModule({
     saveDocument('planoNegociacao', plano);
     addOperationEvent?.({
       tipo: 'NEGOCIACAO',
-      descricao: `Plano de negociacao salvo para ${contraparte || 'contraparte internacional'}.`,
+      descricao: `Plano de negociação salvo para ${contraparte || 'contraparte internacional'}.`,
     });
-    setStatus('Plano de negociacao salvo na operacao ativa. Use-o como evidencia nas aulas neg-01 a neg-04.');
+    setStatus('Plano de negociação salvo na operação ativa. Use-o como evidência nas aulas neg-01 a neg-04.');
   };
 
   const exportarPdf = () => {
@@ -188,7 +188,7 @@ export default function NegociacaoInternacionalModule({
           title: 'ZOPA',
           rows: [
             { label: 'Diagnostico', value: zopa.texto },
-            { label: 'Faixa estimada', value: zopa.faixa || 'Nao estimada' },
+            { label: 'Faixa estimada', value: zopa.faixa || 'Não estimada' },
           ],
         },
         {
@@ -199,7 +199,7 @@ export default function NegociacaoInternacionalModule({
           ],
         },
         {
-          title: 'Interesses e concessoes',
+          title: 'Interesses e concessões',
           rows: [
             { label: 'Nossos interesses', value: interessesNossos || '-' },
             { label: 'Interesses da contraparte', value: interessesContraparte || '-' },
@@ -215,8 +215,8 @@ export default function NegociacaoInternacionalModule({
           ],
         },
         {
-          title: 'Roteiro de reuniao',
-          text: agenda || 'Agenda ainda nao preenchida.',
+          title: 'Roteiro de reunião',
+          text: agenda || 'Agenda ainda não preenchida.',
         },
       ],
       tables: [
@@ -229,10 +229,10 @@ export default function NegociacaoInternacionalModule({
         },
       ],
       notes: [
-        'Este PDF e uma evidencia didatica do plano de negociacao. Revise valores, limites e compromissos antes de usar em uma operacao real.',
+        'Este PDF é uma evidência didática do plano de negociação. Revise valores, limites e compromissos antes de usar em uma operação real.',
       ],
     });
-    setStatus('PDF do plano de negociacao gerado para download.');
+    setStatus('PDF do plano de negociação gerado para download.');
   };
 
   return (
@@ -242,8 +242,8 @@ export default function NegociacaoInternacionalModule({
           <Handshake size={20} color="#1351B4" /> Negociacao Internacional
         </h2>
         <p style={{ fontSize: 13, color: '#666', marginTop: 4, maxWidth: 980 }}>
-          Laboratorio da Disciplina 3: prepare uma negociacao real de COMEX com BATNA, WATNA, ZOPA,
-          concessoes, cultura e fechamento documental.
+          Laboratório da Disciplina 3: prepare uma negociação real de COMEX com BATNA, WATNA, ZOPA,
+          concessões, cultura e fechamento documental.
         </p>
       </div>
 
@@ -252,7 +252,7 @@ export default function NegociacaoInternacionalModule({
           <div className="gov-card-body">
             <Badge>Metodo</Badge>
             <h3 style={{ margin: '8px 0 4px', color: '#071D41', fontSize: 22 }}>{ETAPAS_NEGOCIACAO.length}</h3>
-            <p style={{ color: '#555', fontSize: 12 }}>etapas para sair de improviso e negociar com criterio.</p>
+            <p style={{ color: '#555', fontSize: 12 }}>etapas para sair de improviso e negociar com critério.</p>
           </div>
         </div>
         <div className="gov-card">
@@ -264,9 +264,9 @@ export default function NegociacaoInternacionalModule({
         </div>
         <div className="gov-card">
           <div className="gov-card-body">
-            <Badge color="#92400E" background="#FDE68A">Operacao ativa</Badge>
+            <Badge color="#92400E" background="#FDE68A">Operação ativa</Badge>
             <h3 style={{ margin: '8px 0 4px', color: '#071D41', fontSize: 22 }}>{activeOperation?.id || 'sem OP'}</h3>
-            <p style={{ color: '#555', fontSize: 12 }}>o plano salvo vira evidencia para a avaliacao IA.</p>
+            <p style={{ color: '#555', fontSize: 12 }}>o plano salvo vira evidência para a avaliação IA.</p>
           </div>
         </div>
       </div>
@@ -274,7 +274,7 @@ export default function NegociacaoInternacionalModule({
       <section className="gov-card" style={{ marginBottom: 16 }}>
         <div className="gov-card-header">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Target size={16} /> Preparacao: alvo, BATNA e ZOPA
+            <Target size={16} /> Preparação: alvo, BATNA e ZOPA
           </h3>
         </div>
         <div className="gov-card-body" style={{ display: 'grid', gap: 12 }}>
@@ -292,7 +292,7 @@ export default function NegociacaoInternacionalModule({
             <input className="gov-input" placeholder="Preco alvo" value={precoAlvo} onChange={event => setPrecoAlvo(event.target.value)} />
             <input
               className="gov-input"
-              placeholder={papel === 'VENDEDOR' ? 'Meu minimo aceitavel' : 'Meu maximo aceitavel'}
+              placeholder={papel === 'VENDEDOR' ? 'Meu mínimo aceitável' : 'Meu máximo aceitável'}
               value={limiteAceitavel}
               onChange={event => setLimiteAceitavel(event.target.value)}
             />
@@ -319,7 +319,7 @@ export default function NegociacaoInternacionalModule({
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-            <textarea className="gov-input" rows={3} placeholder="BATNA: melhor alternativa se nao houver acordo" value={batna} onChange={event => setBatna(event.target.value)} />
+            <textarea className="gov-input" rows={3} placeholder="BATNA: melhor alternativa se não houver acordo" value={batna} onChange={event => setBatna(event.target.value)} />
             <textarea className="gov-input" rows={3} placeholder="WATNA: pior alternativa plausivel" value={watna} onChange={event => setWatna(event.target.value)} />
           </div>
         </div>
@@ -388,7 +388,7 @@ export default function NegociacaoInternacionalModule({
       <section className="gov-card" style={{ marginTop: 16 }}>
         <div className="gov-card-header">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Scale size={16} /> Concessoes e interesses
+            <Scale size={16} /> Concessões e interesses
           </h3>
         </div>
         <div className="gov-card-body" style={{ display: 'grid', gap: 12 }}>
@@ -398,7 +398,7 @@ export default function NegociacaoInternacionalModule({
             <textarea className="gov-input" rows={3} placeholder="Concessoes condicionais: se eu concedo X, peço Y" value={concessoes} onChange={event => setConcessoes(event.target.value)} />
           </div>
           <div>
-            <strong style={{ color: '#071D41', fontSize: 13 }}>Variaveis que podem virar troca, nao desconto puro</strong>
+            <strong style={{ color: '#071D41', fontSize: 13 }}>Variáveis que podem virar troca, não desconto puro</strong>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
               {VARIAVEIS_CONCESSAO.map(item => (
                 <Badge key={item} color="#555" background="#F1F5F9">{item}</Badge>
@@ -418,7 +418,7 @@ export default function NegociacaoInternacionalModule({
           <textarea
             className="gov-input"
             rows={4}
-            placeholder="Agenda da reuniao: abertura, perguntas, pontos de barganha, fechamento e follow-up"
+            placeholder="Agenda da reunião: abertura, perguntas, pontos de barganha, fechamento e follow-up"
             value={agenda}
             onChange={event => setAgenda(event.target.value)}
           />
@@ -441,14 +441,14 @@ export default function NegociacaoInternacionalModule({
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
             <p style={{ color: '#555', fontSize: 12 }}>
-              Entrega avaliavel: plano de negociacao com BATNA, ZOPA, interesses, concessoes, ajuste cultural e fechamento.
+              Entrega avaliável: plano de negociação com BATNA, ZOPA, interesses, concessões, ajuste cultural e fechamento.
             </p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button className="gov-btn gov-btn-outline gov-btn-sm" type="button" onClick={exportarPdf}>
                 <Download size={14} /> Exportar PDF
               </button>
               <button className="gov-btn gov-btn-primary gov-btn-sm" type="button" onClick={salvarPlano} disabled={!activeOperation}>
-                <Save size={14} /> Salvar na operacao
+                <Save size={14} /> Salvar na operação
               </button>
               <button className="gov-btn gov-btn-secondary gov-btn-sm" type="button" onClick={() => navigateTo?.('treinamentoGuiado')}>
                 Enviar na trilha
@@ -466,7 +466,7 @@ export default function NegociacaoInternacionalModule({
       <section className="gov-card" style={{ marginTop: 16 }}>
         <div className="gov-card-header">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Lightbulb size={16} /> Taticas com criterio profissional
+            <Lightbulb size={16} /> Táticas com critério profissional
           </h3>
         </div>
         <div className="gov-card-body" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 12 }}>

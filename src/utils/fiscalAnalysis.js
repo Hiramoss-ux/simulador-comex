@@ -68,7 +68,7 @@ export function buildFiscalFindings(operation) {
     findings.push(buildFinding({
       severity: 'ALTA',
       title: 'Importador/exportador sem CNPJ validado',
-      detail: 'A operacao ativa nao possui CNPJ brasileiro informado no contexto.',
+      detail: 'A operação ativa não possui CNPJ brasileiro informado no contexto.',
       requirement: 'Intime-se o declarante a complementar a identificacao cadastral da empresa brasileira.',
       module: 'empresas',
     }));
@@ -78,17 +78,17 @@ export function buildFiscalFindings(operation) {
     findings.push(buildFinding({
       severity: 'ALTA',
       title: 'NCM principal ausente',
-      detail: 'Nao ha NCM principal em DUIMP, DU-E, LI ou documentos comerciais.',
-      requirement: 'Apresente classificacao fiscal NCM da mercadoria, acompanhada de descricao tecnica suficiente.',
+      detail: 'Não há NCM principal em DUIMP, DU-E, LI ou documentos comerciais.',
+      requirement: 'Apresente classificação fiscal NCM da mercadoria, acompanhada de descrição técnica suficiente.',
       module: isImport ? 'duimp' : 'due',
     }));
   }
 
   if (isImport && docs.duimp?.canal && docs.duimp.canal !== 'VERDE') {
     const channelRequirement = {
-      AMARELO: 'Apresente invoice, packing list, conhecimento de carga e documentos de suporte para conferencia documental.',
-      VERMELHO: 'Apresente documentos comerciais e disponibilize a mercadoria para conferencia fisica no recinto.',
-      CINZA: 'Apresente comprovantes de pagamento, contrato comercial, catalogos, lista de precos e documentos de suporte a valoracao aduaneira.',
+      AMARELO: 'Apresente invoice, packing list, conhecimento de carga e documentos de suporte para conferência documental.',
+      VERMELHO: 'Apresente documentos comerciais e disponibilize a mercadoria para conferência física no recinto.',
+      CINZA: 'Apresente comprovantes de pagamento, contrato comercial, catálogos, lista de preços e documentos de suporte à valoração aduaneira.',
     };
 
     findings.push(buildFinding({
@@ -104,8 +104,8 @@ export function buildFiscalFindings(operation) {
     findings.push(buildFinding({
       severity: 'MEDIA',
       title: 'Tratamento administrativo sem LI vinculada',
-      detail: 'Ha NCM informada em operacao de importacao, mas nenhuma LI salva na operacao.',
-      requirement: 'Informe se a mercadoria esta sujeita a licenciamento e, se aplicavel, apresente LI deferida.',
+      detail: 'Há NCM informada em operação de importação, mas nenhuma LI salva na operação.',
+      requirement: 'Informe se a mercadoria está sujeita a licenciamento e, se aplicável, apresente LI deferida.',
       module: 'li',
     }));
   }
@@ -114,7 +114,7 @@ export function buildFiscalFindings(operation) {
     findings.push(buildFinding({
       severity: docs.li.status === 'INDEFERIDA' ? 'CRITICA' : 'ALTA',
       title: `LI com status ${docs.li.status}`,
-      detail: docs.li.exigencias || 'A licenca de importacao ainda nao esta deferida.',
+      detail: docs.li.exigencias || 'A licença de importação ainda não está deferida.',
       requirement: docs.li.exigencias || 'Regularize a LI antes do desembaraco ou justifique a dispensa do licenciamento.',
       module: 'li',
     }));
@@ -125,7 +125,7 @@ export function buildFiscalFindings(operation) {
       severity: 'MEDIA',
       title: 'Valor relevante para conferencia de valoracao',
       detail: `Valor base estimado em ${money(operationValue, docs.duimp?.moeda || docs.due?.moeda || 'BRL')}.`,
-      requirement: 'Apresente documentos que comprovem preco efetivamente pago ou a pagar, incluindo invoice, contrato e comprovante cambial quando disponivel.',
+      requirement: 'Apresente documentos que comprovem preço efetivamente pago ou a pagar, incluindo invoice, contrato e comprovante cambial quando disponível.',
       module: 'financeiro',
     }));
   }
@@ -134,8 +134,8 @@ export function buildFiscalFindings(operation) {
     findings.push(buildFinding({
       severity: 'MEDIA',
       title: 'Documentos logisticos/comerciais incompletos',
-      detail: 'Invoice ou Packing List ainda nao constam nos documentos salvos da operacao.',
-      requirement: 'Anexe invoice comercial e packing list com descricao, quantidade, peso e volumes coerentes.',
+      detail: 'Invoice ou Packing List ainda não constam nos documentos salvos da operação.',
+      requirement: 'Anexe invoice comercial e packing list com descrição, quantidade, peso e volumes coerentes.',
       module: 'logistica',
     }));
   }
@@ -143,9 +143,9 @@ export function buildFiscalFindings(operation) {
   if (latestRegime && ['PENDENTE', 'NAO_RECOMENDADO'].includes(latestRegime.status)) {
     findings.push(buildFinding({
       severity: latestRegime.status === 'NAO_RECOMENDADO' ? 'ALTA' : 'MEDIA',
-      title: `Regime ${latestRegime.regimeNome || latestRegime.regimeId} com pendencia`,
+      title: `Regime ${latestRegime.regimeNome || latestRegime.regimeId} com pendência`,
       detail: `Score ${latestRegime.score ?? '-'} e status ${latestRegime.status}.`,
-      requirement: 'Comprove controles, rastreabilidade e requisitos do regime antes de aproveitar beneficios fiscais ou facilidades.',
+      requirement: 'Comprove controles, rastreabilidade e requisitos do regime antes de aproveitar benefícios fiscais ou facilidades.',
       module: 'regimesCompliance',
     }));
   }
@@ -154,8 +154,8 @@ export function buildFiscalFindings(operation) {
     findings.push(buildFinding({
       severity: 'BAIXA',
       title: 'Sem exigencia fiscal automatica relevante',
-      detail: 'Os principais documentos e controles simulados nao indicam pendencia critica.',
-      requirement: 'Mantenha documentos comerciais, fiscais e logisticos arquivados para eventual conferencia.',
+      detail: 'Os principais documentos e controles simulados não indicam pendência crítica.',
+      requirement: 'Mantenha documentos comerciais, fiscais e logísticos arquivados para eventual conferência.',
       module: 'timeline',
     }));
   }
@@ -167,16 +167,16 @@ export function buildFiscalRequirementDraft(operation) {
   const findings = buildFiscalFindings(operation);
   const primary = findings[0] || buildFinding({
     severity: 'MEDIA',
-    title: 'Operacao ativa nao selecionada',
-    detail: 'Nao ha dados operacionais suficientes para conferencia automatica.',
-    requirement: 'Selecione ou crie uma operacao e apresente documentos comerciais, fiscais e logisticos para analise.',
+    title: 'Operação ativa não selecionada',
+    detail: 'Não há dados operacionais suficientes para conferência automática.',
+    requirement: 'Selecione ou crie uma operação e apresente documentos comerciais, fiscais e logísticos para análise.',
     module: 'timeline',
   });
   const docs = operation?.documentos || {};
-  const dueOrDuimp = docs.duimp?.numero || docs.due?.numero || operation?.id || 'operacao atual';
+  const dueOrDuimp = docs.duimp?.numero || docs.due?.numero || operation?.id || 'operação atual';
 
   const lines = [
-    '**INTIMAÇÃO / EXIGÊNCIA FISCAL DE PRÁTICA**',
+    '**INTIMAÇÃO / EXIGÊNCIA FISCAL SIMULADA**',
     '',
     `Senhor(a) Declarante, no curso da conferencia aduaneira da ${dueOrDuimp}, formula-se a seguinte exigencia:`,
     '',

@@ -63,6 +63,7 @@ Regra importante de produto: a restricao ASCII vale somente para este `PLANO_MES
 - Status de qualidade documental offline: `documentQualityService.js` criado e Dashboard agora exibe alertas de campos/valores problematicos em Proforma, PO, NF-e, DUIMP, DU-E, LI, Carta de Credito, Certificado de Origem, BL e AWB salvos.
 - Status de qualidade tecnica: bloco forte em 92 pontos; navegacao principal extraida para `src/navigation/appNavigation.js` e coberta por `src/navigation/appNavigation.test.js`; storage centralizado em `src/constants/storage.js` com helpers seguros e cobertura em `src/constants/storage.test.js`; demo build servida por `scripts/serveDist.mjs`; empacotamento local feito por `scripts/packageDemo.mjs`; doctor local cobre 43 checagens obrigatorias; health atual cobre testes, build, smoke HTTP do preview local e auditoria da checklist final.
 - Status de polimento Cambio/Financeiro: em 2026-05-18 os modulos Cambio, Hedge e Financeiro receberam revisao textual comercial com portugues UTF-8 na UI; smoke visual desktop/mobile salvou capturas em `artifacts/cambio-financeiro-visual-2026-05-18` com zero overflow horizontal e zero termos internos detectados.
+- Status de polimento documental/avancado: em 2026-05-18 Proforma, PO, NF-e, Carta de Credito, Certificado de Origem, LI, DI, Regimes, Exigencias Fiscais, OMC, Negociacao, Direito e Dossies receberam saneamento textual visivel com acentos e copy menos interna; smoke visual Chrome headless percorreu 13 telas com zero overflow horizontal e zero termos internos detectados.
 - Status de acessibilidade: segunda passada no chrome principal concluida; alem da semantica/ARIA basica, o app ganhou link de pular conteudo, foco programatico no conteudo principal ao trocar de modulo, live region, foco visivel global e respeito a `prefers-reduced-motion`.
 - Status de IA/Ollama: checagem local em 2026-05-04 encontrou `qwen3-vl:8b`, `qwen3.6:35b-a3b`, `qwen3.6:27b` e `gemma4:26b` instalados; `gemma3:4b` nao esta instalado; nenhum modelo ficou carregado em `ollama ps`; fallback do app ajustado para tentar `qwen3-vl:8b` antes dos modelos grandes se `gemma3:4b` nao estiver disponivel.
 - Status de personalizacao de cenarios IA: `CenariosModule.jsx` agora tem painel de filtros com tipo (importacao/exportacao), dificuldade, empresa BR, empresa estrangeira, NCM/produto foco e instrucoes livres; prompt contextual dinamico; dados de empresa forcados no JSON de saida.
@@ -225,6 +226,30 @@ Validacao desta sessao:
 - `npm run checklist:final` OK: 8/8.
 - `npm run package:demo` OK: pasta portatil com 45 arquivos; ZIP `release/simulador-comex-demo.zip` recriado.
 - Smoke visual Chrome headless OK para Cambio e Financeiro: zero overflow horizontal e zero termos internos detectados no manifest.
+
+### 2026-05-18 - Polimento documental e modulos avancados
+
+Concluido nesta sessao:
+
+- Proforma, Purchase Order, NF-e, Carta de Credito e Certificado de Origem receberam ajustes de acentos em labels, mensagens e textos de PDF/evento.
+- LI, DI e Exigencias Fiscais tiveram o rotulo de operacao vinculada corrigido.
+- Regimes, OMC, Negociacao Internacional, Direito e Dossies Operacionais receberam revisao textual para reduzir aparencia de rascunho e padronizar portugues UTF-8.
+- `fiscalAnalysis.js` passou a gerar mensagens fiscais com acentos e cabecalho de exigencia simulada em vez de texto de pratica.
+
+Parcial / ainda pendente:
+
+- Ainda existem nomes internos de variaveis sem acento no codigo, o que e normal e nao aparece na interface.
+
+Proximo passo recomendado:
+
+- Fazer a proxima rodada nos dados/base de navegacao e nos modulos DU-E/DUIMP/LI restantes, priorizando apenas texto visivel.
+
+Validacao desta sessao:
+
+- `npm test` OK: 20 arquivos, 129 testes.
+- `npm run build` OK: 1603 modulos transformados.
+- `npm run smoke:local` OK.
+- Smoke visual Chrome headless percorreu 13 telas: Proforma, PO, L/C, NF-e, CO, LI, DI, Regimes, Exigencias, OMC, Negociacao, Direito e Dossies; zero overflow horizontal e zero termos internos detectados.
 
 ### 2026-05-18 - PDFs logisticos e polimento comercial
 

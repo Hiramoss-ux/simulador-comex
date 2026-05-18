@@ -128,7 +128,7 @@ function buildTimelineSteps(operation) {
       label: isExport ? 'LPCO' : 'LI',
       detail: isExport
         ? (Array.isArray(docs.lpco) && docs.lpco.length ? `${docs.lpco.length} documento(s)` : 'Validar tratamento administrativo')
-        : (docs.li?.numero || 'Solicitar licenca de importacao'),
+        : (docs.li?.numero || 'Solicitar licença de importação'),
       module: isExport ? 'lpco' : 'li',
       icon: ShieldAlert,
       done: hasValue(docs.li) || hasValue(docs.lpco),
@@ -266,12 +266,12 @@ export default function OperationTimeline({ activeOperation, navigateTo }) {
       <div className="operation-timeline-grid">
         <div className="gov-card">
           <div className="gov-card-header">
-            <h3>Resumo da operacao</h3>
+            <h3>Resumo da operação</h3>
           </div>
           <div className="gov-card-body operation-timeline-summary">
             <div>
               <span>Tipo</span>
-              <strong>{activeOperation?.tipo || 'Nao definido'}</strong>
+              <strong>{activeOperation?.tipo || 'Não definido'}</strong>
             </div>
             <div>
               <span>Status</span>

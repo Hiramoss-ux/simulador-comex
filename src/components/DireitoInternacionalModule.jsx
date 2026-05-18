@@ -123,9 +123,9 @@ export default function DireitoInternacionalModule({
     saveDocument('matrizJuridica', matriz);
     addOperationEvent?.({
       tipo: 'JURIDICO',
-      descricao: `Matriz juridica salva para ${contraparte || 'contraparte internacional'}.`,
+      descricao: `Matriz jurídica salva para ${contraparte || 'contraparte internacional'}.`,
     });
-    setStatus('Matriz juridica salva na operacao ativa. Use-a como evidencia nas aulas dir-01 a dir-04.');
+    setStatus('Matriz jurídica salva na operação ativa. Use-a como evidência nas aulas dir-01 a dir-04.');
   };
 
   const exportarPdf = () => {
@@ -140,7 +140,7 @@ export default function DireitoInternacionalModule({
       ],
       sections: [
         {
-          title: 'Briefing da operacao',
+          title: 'Briefing da operação',
           rows: [
             { label: 'Produto ou objeto', value: produto || '-' },
             { label: 'Lei aplicavel', value: leiAplicavel || '-' },
@@ -151,7 +151,7 @@ export default function DireitoInternacionalModule({
           ],
         },
         {
-          title: 'Fonte juridica prioritária',
+          title: 'Fonte jurídica prioritária',
           rows: [
             { label: 'Instituto', value: fonte.titulo },
             { label: 'Fonte', value: fonte.fonte },
@@ -190,7 +190,7 @@ export default function DireitoInternacionalModule({
           })),
         },
         {
-          title: 'Riscos juridicos e controles',
+          title: 'Riscos jurídicos e controles',
           columns: [
             { key: 'area', label: 'Area', width: 20 },
             { key: 'risco', label: 'Risco', width: 38 },
@@ -207,7 +207,7 @@ export default function DireitoInternacionalModule({
         'Matriz gerada para estudo e revisão operacional. Valide contratos reais com assessoria jurídica especializada.',
       ],
     });
-    setStatus('PDF da matriz juridica gerado para download.');
+    setStatus('PDF da matriz jurídica gerado para download.');
   };
 
   return (
@@ -234,14 +234,14 @@ export default function DireitoInternacionalModule({
           <div className="gov-card-body">
             <Badge color="#0C5621" background="#DCEFD8">Risco</Badge>
             <h3 style={{ margin: '8px 0 4px', color: '#071D41', fontSize: 22 }}>{MATRIZ_RISCOS_JURIDICOS.length}</h3>
-            <p style={{ color: '#555', fontSize: 12 }}>riscos juridicos padrao com controles preventivos.</p>
+            <p style={{ color: '#555', fontSize: 12 }}>riscos jurídicos padrão com controles preventivos.</p>
           </div>
         </div>
         <div className="gov-card">
           <div className="gov-card-body">
-            <Badge color="#92400E" background="#FDE68A">Operacao ativa</Badge>
+            <Badge color="#92400E" background="#FDE68A">Operação ativa</Badge>
             <h3 style={{ margin: '8px 0 4px', color: '#071D41', fontSize: 22 }}>{activeOperation?.id || 'sem OP'}</h3>
-            <p style={{ color: '#555', fontSize: 12 }}>{docsCount} documento(s) podem apoiar a matriz juridica.</p>
+            <p style={{ color: '#555', fontSize: 12 }}>{docsCount} documento(s) podem apoiar a matriz jurídica.</p>
           </div>
         </div>
       </div>
@@ -307,7 +307,7 @@ export default function DireitoInternacionalModule({
       <section className="gov-card" style={{ marginTop: 16 }}>
         <div className="gov-card-header">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <FileText size={16} /> Briefing juridico da operacao
+            <FileText size={16} /> Briefing jurídico da operação
           </h3>
         </div>
         <div className="gov-card-body" style={{ display: 'grid', gap: 12 }}>
@@ -394,7 +394,7 @@ export default function DireitoInternacionalModule({
             </div>
             <p style={{ color: '#555', fontSize: 12 }}>
               Exemplo de cláusula: "Controvérsias decorrentes deste contrato serão resolvidas por arbitragem administrada
-              por instituicao escolhida pelas partes, com sede, idioma, numero de arbitros e lei aplicavel expressamente definidos."
+              por instituição escolhida pelas partes, com sede, idioma, número de árbitros e lei aplicável expressamente definidos."
             </p>
           </div>
         </section>
@@ -403,7 +403,7 @@ export default function DireitoInternacionalModule({
       <section className="gov-card" style={{ marginTop: 16 }}>
         <div className="gov-card-header">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <AlertTriangle size={16} /> Matriz de riscos juridicos
+            <AlertTriangle size={16} /> Matriz de riscos jurídicos
           </h3>
         </div>
         <div className="gov-card-body" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
@@ -422,8 +422,8 @@ export default function DireitoInternacionalModule({
           <div>
             <h3 style={{ color: '#071D41', fontSize: 16, marginBottom: 4 }}>Entrega avaliavel</h3>
             <p style={{ color: '#555', fontSize: 13 }}>
-              Salve a matriz juridica e use como evidencia nas aulas dir-01 a dir-04. Depois ela pode alimentar contrato,
-              Proforma, PO, L/C e avaliacao final.
+              Salve a matriz jurídica e use como evidência nas aulas dir-01 a dir-04. Depois ela pode alimentar contrato,
+              Proforma, PO, L/C e avaliação final.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

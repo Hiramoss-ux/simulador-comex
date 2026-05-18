@@ -62,43 +62,43 @@ export default function DossiesOperacionaisModule({
     saveDocument('dossiesOperacionais', dossie, { append: true });
     addOperationEvent?.({
       tipo: 'DOSSIE',
-      descricao: `${template.titulo} salvo como evidencia operacional.`,
+      descricao: `${template.titulo} salvo como evidência operacional.`,
     });
-    setStatus('Dossie salvo na operacao ativa. Use-o como evidencia na aula correspondente da trilha.');
+    setStatus('Dossiê salvo na operação ativa. Use-o como evidência na aula correspondente da trilha.');
   };
 
   return (
     <div className="fade-in">
       <div style={{ marginBottom: 20 }}>
         <h2 style={{ fontSize: 18, fontWeight: 800, color: '#071D41', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <ClipboardList size={20} color="#1351B4" /> Dossies Operacionais
+          <ClipboardList size={20} color="#1351B4" /> Dossiês Operacionais
         </h2>
         <p style={{ fontSize: 13, color: '#666', marginTop: 4, maxWidth: 980 }}>
-          Laboratorio-sintese das disciplinas 5 a 9. Transforme documentos, calculos e decisoes em uma evidencia
-          profissional salva na operacao ativa.
+          Laboratório-síntese das disciplinas 5 a 9. Transforme documentos, cálculos e decisões em uma evidência
+          profissional salva na operação ativa.
         </p>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12, marginBottom: 16 }}>
         <div className="gov-card">
           <div className="gov-card-body">
-            <Badge>Operacao ativa</Badge>
+            <Badge>Operação ativa</Badge>
             <h3 style={{ margin: '8px 0 4px', color: '#071D41', fontSize: 22 }}>{activeOperation?.id || 'sem OP'}</h3>
-            <p style={{ color: '#555', fontSize: 12 }}>os dossies ficam armazenados dentro da operacao selecionada.</p>
+            <p style={{ color: '#555', fontSize: 12 }}>os dossiês ficam armazenados dentro da operação selecionada.</p>
           </div>
         </div>
         <div className="gov-card">
           <div className="gov-card-body">
             <Badge color="#0C5621" background="#DCEFD8">Evidencias</Badge>
             <h3 style={{ margin: '8px 0 4px', color: '#071D41', fontSize: 22 }}>{savedCount}</h3>
-            <p style={{ color: '#555', fontSize: 12 }}>dossie(s) operacional(is) ja salvos nesta operacao.</p>
+            <p style={{ color: '#555', fontSize: 12 }}>dossiê(s) operacional(is) já salvos nesta operação.</p>
           </div>
         </div>
         <div className="gov-card">
           <div className="gov-card-body">
             <Badge color="#92400E" background="#FDE68A">Cobertura</Badge>
             <h3 style={{ margin: '8px 0 4px', color: '#071D41', fontSize: 22 }}>{DOSSIER_TEMPLATES.length}</h3>
-            <p style={{ color: '#555', fontSize: 12 }}>modelos para aduana, logistica, cambio, importacao e exportacao.</p>
+            <p style={{ color: '#555', fontSize: 12 }}>modelos para aduana, logística, câmbio, importação e exportação.</p>
           </div>
         </div>
       </div>
@@ -174,7 +174,7 @@ export default function DossiesOperacionaisModule({
 
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
               <p style={{ color: '#555', fontSize: 12 }}>
-                Entrega avaliavel: um dossie curto com decisao, diagnostico, riscos e acao recomendada.
+                Entrega avaliável: um dossiê curto com decisão, diagnóstico, riscos e ação recomendada.
               </p>
               <button className="gov-btn gov-btn-primary" type="button" onClick={salvarDossie} disabled={!activeOperation}>
                 <Save size={14} /> Salvar dossie
@@ -194,7 +194,7 @@ export default function DossiesOperacionaisModule({
         <section className="gov-card" style={{ marginTop: 16 }}>
           <div className="gov-card-header">
             <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <FileText size={16} /> Dossies salvos nesta operacao
+              <FileText size={16} /> Dossiês salvos nesta operação
             </h3>
           </div>
           <div className="gov-card-body" style={{ display: 'grid', gap: 10 }}>

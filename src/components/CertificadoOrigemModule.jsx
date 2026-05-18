@@ -136,16 +136,16 @@ function dataValidade(diasFrente = 180) {
 function buildCertificadoPdfDefinition({ form, acordo, criterio, empresa, importador, activeOperation }) {
   const numero = form.numero || 'rascunho';
   const paisDestino = PAISES_NOMES[form.paisDestino] || form.paisDestino || '-';
-  const tipoOrigem = acordo?.tipo === 'preferencial' ? 'Origem Preferencial' : 'Origem Nao-Preferencial';
+  const tipoOrigem = acordo?.tipo === 'preferencial' ? 'Origem Preferencial' : 'Origem Não-Preferencial';
 
   return {
     filename: `certificado-origem-${numero}.pdf`,
     title: 'CERTIFICADO DE ORIGEM',
     subtitle: `${acordo?.nome || 'Acordo Comercial'} - ${tipoOrigem}. Simulação documental do Simulador COMEX.`,
     metadata: [
-      { label: 'Numero', value: numero },
+      { label: 'Número', value: numero },
       { label: 'Status', value: STATUS_LABELS[form.status] || form.status },
-      { label: 'Operacao', value: activeOperation?.id || '-' },
+      { label: 'Operação', value: activeOperation?.id || '-' },
       { label: 'Entidade emissora', value: form.entidade || '-' },
     ],
     sections: [
@@ -163,7 +163,7 @@ function buildCertificadoPdfDefinition({ form, acordo, criterio, empresa, import
         rows: [
           { label: 'Acordo', value: acordo?.nome || form.acordo || '-' },
           { label: 'Tipo', value: tipoOrigem },
-          { label: 'Criterio', value: criterio?.label || form.criterio || '-' },
+          { label: 'Critério', value: criterio?.label || form.criterio || '-' },
           { label: 'Regra geral', value: acordo?.regraGeral || '-' },
         ],
       },

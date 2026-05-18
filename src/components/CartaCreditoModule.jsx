@@ -185,10 +185,10 @@ export default function CartaCreditoModule({
     saveDocument?.('cartaCredito', cartaCredito);
     addOperationEvent?.({
       tipo: 'FINANCEIRO',
-      descricao: `Carta de credito ${cartaCredito.numero} salva com status ${nextStatus} na operacao ${activeOperation?.id || 'atual'}.`,
+      descricao: `Carta de crédito ${cartaCredito.numero} salva com status ${nextStatus} na operação ${activeOperation?.id || 'atual'}.`,
     });
     setFormData(cartaCredito);
-    setSavedMessage(`Carta de credito ${cartaCredito.numero} salva com status ${nextStatus}.`);
+    setSavedMessage(`Carta de crédito ${cartaCredito.numero} salva com status ${nextStatus}.`);
   };
 
   const exportCartaCreditoPdf = () => {
@@ -201,10 +201,10 @@ export default function CartaCreditoModule({
       title: 'LETTER OF CREDIT',
       subtitle: 'Carta de crédito de prática operacional inspirada em conceitos UCP 600.',
       metadata: [
-        { label: 'Numero', value: formData.numero },
+        { label: 'Número', value: formData.numero },
         { label: 'Tipo', value: formData.tipo },
         { label: 'Status', value: formData.status },
-        { label: 'Operacao', value: activeOperation?.id || '-' },
+        { label: 'Operação', value: activeOperation?.id || '-' },
       ],
       sections: [
         {
@@ -217,7 +217,7 @@ export default function CartaCreditoModule({
           ],
         },
         {
-          title: 'Valor e condicoes',
+          title: 'Valor e condições',
           rows: [
             { label: 'Data abertura', value: formData.dataAbertura },
             { label: 'Validade', value: formData.validade },
@@ -246,7 +246,7 @@ export default function CartaCreditoModule({
         },
       ],
       notes: [
-        formData.discrepancias ? `Discrepancias: ${formData.discrepancias}` : 'Sem discrepancias registradas.',
+        formData.discrepancias ? `Discrepâncias: ${formData.discrepancias}` : 'Sem discrepâncias registradas.',
         formData.observacoes || 'Documento gerado para prática operacional.',
       ],
     });
@@ -258,11 +258,11 @@ export default function CartaCreditoModule({
         <div>
           <h2 style={{ fontSize: 18, fontWeight: 700, color: '#071D41' }}>Carta de Credito (L/C)</h2>
           <p style={{ fontSize: 13, color: '#888', marginTop: 4 }}>
-            Simule abertura, aviso, apresentacao de documentos, discrepancias e pagamento em carta de credito.
+            Simule abertura, aviso, apresentação de documentos, discrepâncias e pagamento em carta de crédito.
           </p>
           {activeOperation && (
             <div style={{ fontSize: 12, color: '#555', marginTop: 6 }}>
-              Operacao vinculada: <strong>{activeOperation.id}</strong> ({activeOperation.tipo})
+              Operação vinculada: <strong>{activeOperation.id}</strong> ({activeOperation.tipo})
             </div>
           )}
         </div>
@@ -297,7 +297,7 @@ export default function CartaCreditoModule({
         <div className="gov-card-body">
           <div className="gov-form-row cols-4">
             <div className="gov-field">
-              <label className="gov-label">Numero</label>
+              <label className="gov-label">Número</label>
               <input className="gov-input" value={formData.numero} onChange={e => updateField('numero', e.target.value)} />
             </div>
             <div className="gov-field">
@@ -379,7 +379,7 @@ export default function CartaCreditoModule({
 
       <div className="gov-card" style={{ marginBottom: 16 }}>
         <div className="gov-card-header">
-          <h3>Valor e condicoes</h3>
+          <h3>Valor e condições</h3>
         </div>
         <div className="gov-card-body">
           <div className="gov-form-row cols-4">
