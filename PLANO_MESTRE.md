@@ -36,7 +36,7 @@ Regra importante de produto: a restricao ASCII vale somente para este `PLANO_MES
 - Status de exigencias fiscais: `src/components/ExigenciasFiscaisModule.jsx` salva historico em `documentos.exigenciasFiscais`, permite resposta, baixa/deferimento, indeferimento e PDF.
 - Status da Parte 5: Glossario, Quiz, Incoterms 2020 interativo, Estudos de Caso, Linha do Tempo Legislativa e Modo Treinamento Guiado implementados.
 - Status de PDFs principais: Proforma, PO, DANFE, L/C, LI, CO, plano de internacionalizacao, plano de negociacao e matriz juridica exportam PDF real via `src/utils/pdfExport.js`.
-- Status de documentos logisticos: Packing List agora detalha volumes, embalagem, marcas, pesos, dimensoes e cubagem, com auditoria documental; CRT rodoviario, CT-e e certificados tecnicos/sanitarios foram adicionados ao modulo Logistica.
+- Status de documentos logisticos: Packing List agora detalha volumes, embalagem, marcas, pesos, dimensoes e cubagem, com auditoria documental; CRT rodoviario, CT-e e certificados tecnicos/sanitarios foram adicionados ao modulo Logistica; todos os documentos logisticos principais agora exportam PDF real via `src/utils/pdfExport.js`.
 - Status da Parte 6.x (Avaliador IA com rubrica): Fase 1 MVP implementada tecnicamente em 2026-05-02. Ja existe persona `avaliador`, `evaluatorService.js`, rubricas e painel de submissao/resultado no Modo Treinamento Guiado.
 - Status da Macro-fase B curricular: trilha reestruturada para 9 disciplinas x 4 aulas = 36 aulas conforme `Grade_Curricular_Comercio_Exterior.pdf`.
 - Status da Disciplina 1: laboratorio OMC/Regulacao implementado e conectado ao menu e as aulas reg-01 a reg-04.
@@ -68,7 +68,7 @@ Regra importante de produto: a restricao ASCII vale somente para este `PLANO_MES
 - Status de NCM customizada: `NCMConsulta.jsx` tem CRUD completo com localStorage; `useNCMList.js` unifica lista base + customizada; `DUEModule`, `DUIMPModule`, `CustoSimulador`, `CatalogoProdutos` e `Dashboard` usam `getFullNCMList()`.
 - Status de busca NCM: `NCMCombobox.jsx` criado e integrado na DUIMP, DU-E, CustoSimulador e CatalogoProdutos; a escolha de NCM agora busca por codigo/descricao e renderiza resultados limitados, evitando select gigante com 11 mil opcoes nos fluxos principais.
 - Proximo passo recomendado: seguir acabamento funcional/distribuicao e revisao humana rapida das capturas em `artifacts/smoke-visual-2026-05-15`.
-- Validacao mais recente: demo empacotada validada a partir de `release/simulador-comex-demo` em `http://127.0.0.1:4191`, com HTML React e assets principais HTTP 200; ZIP `release/simulador-comex-demo.zip` gerado com sucesso; demo build estatica validada em `http://127.0.0.1:4189`; smoke visual desktop/mobile com capturas em Dashboard, Modo Treinamento, Cenarios, DUIMP e NF-e; 10 screenshots salvos em `artifacts/smoke-visual-2026-05-15`; manifest final com zero termos internos vazando, zero elementos fora da viewport, `scrollWidth` igual a `clientWidth` no mobile 390px e desktop 1366px, sidebar mobile recolhida por padrao; `npm test` OK com 19 arquivos e 126 testes; `npm run doctor` OK com 43/43; `npm run smoke:local` OK; `npm run checklist:final` OK; build OK com 1602 modulos transformados; aviso esperado de chunk grande em `tipi-ncm-data-oJxVu7xR.js`; `PLANO_MESTRE.md` segue ASCII.
+- Validacao mais recente: demo empacotada validada a partir de `release/simulador-comex-demo`, com HTML React e assets principais HTTP 200; ZIP `release/simulador-comex-demo.zip` gerado com sucesso; smoke visual desktop/mobile anterior com capturas em Dashboard, Modo Treinamento, Cenarios, DUIMP e NF-e; 10 screenshots salvos em `artifacts/smoke-visual-2026-05-15`; manifest final com zero termos internos vazando, zero elementos fora da viewport, `scrollWidth` igual a `clientWidth` no mobile 390px e desktop 1366px, sidebar mobile recolhida por padrao; `npm test` OK com 20 arquivos e 129 testes; `npm run build` OK com 1603 modulos transformados; `npm run doctor` OK com 43/43; `npm run smoke:local` OK; `npm run checklist:final` OK; aviso esperado de chunk grande em `tipi-ncm-data-oJxVu7xR.js`; `PLANO_MESTRE.md` segue ASCII.
 - Concluido em 2026-04-25: Canais DUIMP (4.5), Glossario (5.1), Quiz (5.2), Lazy loading (6.3), Certificado de Origem (2.7).
 - Validacao pendente: nenhuma pendencia bloqueante para uso local; pendente apenas revisao humana final das capturas antes de apresentacao comercial.
 - Repositorio git: nao detectado nesta pasta durante as sessoes anteriores.
@@ -196,6 +196,36 @@ Atualize esta secao ao fim de toda sessao de trabalho. Escreva:
 - o que ficou parcial ou pendente;
 - o proximo passo recomendado;
 - o resultado de validacao (`build`, `dev`, testes manuais).
+
+### 2026-05-18 - PDFs logisticos e polimento comercial
+
+Concluido nesta sessao:
+
+- `src/services/logisticsPdfService.js` criado para montar definicoes PDF de BL, AWB, CRT, CT-e, Certificado Tecnico, Packing List e Commercial Invoice.
+- `LogisticaModule.jsx` passou a exportar PDF real a partir da lista de documentos e do modal de visualizacao.
+- A lista de documentos logisticos ganhou acao dedicada de download PDF, alem da visualizacao.
+- Textos visiveis de Logistica foram polidos: removidos "ERP CORPORATIVO", emojis decorativos e "Preencher ficticio"; os botoes agora usam "Preencher exemplo".
+- `src/services/logisticsPdfService.test.js` criado com cobertura para CT-e, Packing List e Certificado Tecnico.
+
+Parcial / ainda pendente:
+
+- Falta rodada visual manual no navegador percorrendo Logistica em desktop/mobile e baixando PDFs reais.
+- O PDF logistico e funcional/baseline textual; ainda nao tem layout oficial de transportadora, QR Code ou assinatura digital.
+
+Proximo passo recomendado:
+
+- Abrir Logistica no navegador, gerar um documento de cada tipo, baixar PDFs e ajustar qualquer layout apertado antes da proxima demo.
+
+Validacao desta sessao:
+
+- `npm test -- --run src/services/logisticsPdfService.test.js src/services/documentQualityService.test.js` OK: 2 arquivos, 15 testes.
+- `npm test` OK: 20 arquivos, 129 testes.
+- `npm run build` OK: 1603 modulos transformados.
+- `npm run doctor` OK: 43/43 checagens obrigatorias.
+- `npm run smoke:local` OK.
+- `npm run checklist:final` OK: 8/8.
+- `npm run package:demo` OK: pasta portatil recriada com 45 arquivos.
+- ZIP `release/simulador-comex-demo.zip` recriado com sucesso, cerca de 616 KB.
 
 ### 2026-05-16 - Fechamento da timeline e saneamento do plano
 

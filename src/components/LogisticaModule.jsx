@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Ship, Plane, FileText, Plus, Eye, Truck,
-  Anchor, Package, MapPin, Calendar, Hash, X, CheckCircle2
+  Anchor, Package, MapPin, Calendar, Hash, X, CheckCircle2, Download
 } from 'lucide-react';
 import {
   armadores, ciasAereas, transportadorasRodoviarias, tiposConteiner, portosInternacionais,
@@ -10,6 +10,8 @@ import {
 } from '../data/logistica';
 import { paises } from '../data/mockData';
 import { empresasEstrangeiras } from '../data/empresas';
+import { exportSimplePdf } from '../utils/pdfExport';
+import { buildLogisticsPdfDefinition } from '../services/logisticsPdfService';
 
 function mapOperationItemsToInvoiceItems(activeOperation) {
   const documentos = activeOperation?.documentos || {};
@@ -425,6 +427,9 @@ export default function LogisticaModule({
   const operationGoodsDescription = describeOperationGoods(activeOperation);
   const operationInvoiceItems = mapOperationItemsToInvoiceItems(activeOperation);
   const allDocuments = uniqueDocuments([...getOperationDocuments(activeOperation), ...documents]);
+  const handleExportPdf = (doc) => {
+    exportSimplePdf(buildLogisticsPdfDefinition(doc));
+  };
 
   useEffect(() => {
     if (!activeOperation) return;
@@ -529,7 +534,7 @@ export default function LogisticaModule({
           {tab === 'bl' && (
             <div>
               <div className="gov-alert gov-alert-info" style={{ marginBottom: 16 }}>
-                <span>📋 O <strong>Bill of Lading (BL)</strong> é o documento mais importante do transporte marítimo. Ele é título de propriedade da mercadoria, evidência do contrato de transporte e recibo de embarque.</span>
+                <span>O <strong>Bill of Lading (BL)</strong> é o documento mais importante do transporte marítimo. Ele é título de propriedade da mercadoria, evidência do contrato de transporte e recibo de embarque.</span>
               </div>
               <h3 style={{ fontSize: 15, fontWeight: 700, color: '#071D41', marginBottom: 12 }}>Armadores Disponíveis</h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10, marginBottom: 20 }}>
@@ -562,7 +567,7 @@ export default function LogisticaModule({
           {tab === 'awb' && (
             <div>
               <div className="gov-alert gov-alert-info" style={{ marginBottom: 16 }}>
-                <span>✈️ O <strong>Air Waybill (AWB)</strong> é o conhecimento de transporte aéreo. Diferente do BL, o AWB NÃO é título de propriedade — é apenas recibo e contrato de transporte.</span>
+                <span>O <strong>Air Waybill (AWB)</strong> é o conhecimento de transporte aéreo. Diferente do BL, o AWB não é título de propriedade: é recibo e contrato de transporte.</span>
               </div>
               <h3 style={{ fontSize: 15, fontWeight: 700, color: '#071D41', marginBottom: 12 }}>Companhias Aéreas de Carga</h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
@@ -606,7 +611,7 @@ export default function LogisticaModule({
           )}
           {tab === 'invoice' && (
             <div className="gov-alert gov-alert-info">
-              <span>🧾 A <strong>Fatura Comercial (Commercial Invoice)</strong> é o documento que descreve a transação comercial: vendedor, comprador, itens, valores e condições. O <strong>Packing List</strong> detalha os volumes, pesos e dimensões da carga.</span>
+              <span>A <strong>Fatura Comercial (Commercial Invoice)</strong> descreve a transação comercial: vendedor, comprador, itens, valores e condições. O <strong>Packing List</strong> detalha volumes, pesos e dimensões da carga.</span>
             </div>
           )}
           <div style={{ textAlign: 'center', padding: 32 }}>
@@ -622,14 +627,14 @@ export default function LogisticaModule({
         <div className="gov-card fade-in" style={{ padding: 24, background: '#F8FAFB', border: '1px solid #ddd' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, borderBottom: '2px solid #071D41', paddingBottom: 12 }}>
             <div>
-              <h2 style={{ fontSize: 20, fontWeight: 800, color: '#071D41' }}>ERP CORPORATIVO — GERADOR DE FATURA COMERCIAL</h2>
-              <p style={{ fontSize: 13, color: '#888', marginTop: 4 }}>Módulo de Faturamento Internacional</p>
+              <h2 style={{ fontSize: 20, fontWeight: 800, color: '#071D41' }}>Gerador de Fatura Comercial</h2>
+              <p style={{ fontSize: 13, color: '#888', marginTop: 4 }}>Documento comercial internacional da operação</p>
             </div>
             <button className="gov-btn gov-btn-outline" onClick={() => {
                 const randomEmpresa = empresasEstrangeiras[Math.floor(Math.random() * empresasEstrangeiras.length)];
                 setInvForm(p => ({ ...p, buyer: randomEmpresa.nome + '\n' + randomEmpresa.endereco, incoterm: 'CIF', paymentTerms: 'Net 30 Days' }));
             }} style={{ borderColor: '#1351B4', color: '#1351B4' }}>
-              🎲 Preencher Fictício
+              Preencher exemplo
             </button>
           </div>
           <div style={{ background: 'white', padding: 20, borderRadius: 8, boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
@@ -704,14 +709,14 @@ export default function LogisticaModule({
         <div className="gov-card fade-in" style={{ padding: 24, background: '#F8FAFB', border: '1px solid #ddd' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, borderBottom: '2px solid #071D41', paddingBottom: 12 }}>
             <div>
-              <h2 style={{ fontSize: 20, fontWeight: 800, color: '#071D41' }}>ERP CORPORATIVO - GERADOR DE PACKING LIST</h2>
+              <h2 style={{ fontSize: 20, fontWeight: 800, color: '#071D41' }}>Gerador de Packing List</h2>
               <p style={{ fontSize: 13, color: '#888', marginTop: 4 }}>Romaneio de carga por volume, peso, dimensões e embalagem</p>
             </div>
             <button className="gov-btn gov-btn-outline" onClick={() => {
                 const randomEmpresa = empresasEstrangeiras[Math.floor(Math.random() * empresasEstrangeiras.length)];
                 setPackingForm(p => ({ ...p, consignee: randomEmpresa.nome + '\n' + randomEmpresa.endereco }));
             }} style={{ borderColor: '#1351B4', color: '#1351B4' }}>
-              Preencher fictício
+              Preencher exemplo
             </button>
           </div>
           <div style={{ background: 'white', padding: 20, borderRadius: 8, boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
@@ -813,11 +818,11 @@ export default function LogisticaModule({
           {allDocuments.length === 0 ? (
             <div style={{ padding: 40, textAlign: 'center', color: '#888' }}>
               <Package size={40} style={{ opacity: 0.3, marginBottom: 8 }} /><br />
-              Nenhum documento gerado ainda. Use as abas acima para gerar BL, AWB ou Fatura.
+              Nenhum documento gerado ainda. Use as abas acima para gerar BL, AWB, CRT, CT-e, certificados, fatura ou packing list.
             </div>
           ) : (
             <table className="gov-table">
-              <thead><tr><th>Tipo</th><th>Número</th><th>Data</th><th>Shipper/Seller</th><th>Destino</th><th>Ações</th></tr></thead>
+              <thead><tr><th>Tipo</th><th>Número</th><th>Data</th><th>Emissor/Parte</th><th>Destino/Referência</th><th>Ações</th></tr></thead>
               <tbody>
                 {allDocuments.map((d, i) => (
                   <tr key={i}>
@@ -826,7 +831,16 @@ export default function LogisticaModule({
                     <td>{new Date(d.date).toLocaleDateString('pt-BR')}</td>
                     <td>{d.shipper || d.seller || d.exporter || d.orgao || d.entidade || '—'}</td>
                     <td>{d.portOfDischarge || d.airportDest || d.buyer || d.consignee || d.paisDestino || d.produto || '—'}</td>
-                    <td><button className="gov-btn gov-btn-sm gov-btn-outline" onClick={() => setViewDoc(d)}><Eye size={14} /></button></td>
+                    <td>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        <button className="gov-btn gov-btn-sm gov-btn-outline" title="Visualizar documento" aria-label="Visualizar documento" onClick={() => setViewDoc(d)}>
+                          <Eye size={14} />
+                        </button>
+                        <button className="gov-btn gov-btn-sm gov-btn-outline" title="Exportar PDF" aria-label="Exportar PDF" onClick={() => handleExportPdf(d)}>
+                          <Download size={14} />
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -1627,6 +1641,9 @@ export default function LogisticaModule({
               </div>
             </div>
             <div className="gov-modal-footer">
+              <button className="gov-btn gov-btn-primary" onClick={() => handleExportPdf(viewDoc)}>
+                <Download size={16} /> Exportar PDF
+              </button>
               <button className="gov-btn gov-btn-secondary" onClick={() => setViewDoc(null)}>Fechar</button>
             </div>
           </div>

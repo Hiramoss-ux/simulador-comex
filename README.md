@@ -127,7 +127,7 @@ Estado mais recente registrado em `PLANO_MESTRE.md`:
 
 - Validação técnica local: ambiente, build, testes, smoke HTTP e empacotamento conferidos.
 - `npm run doctor`: 43/43 checagens locais obrigatórias OK.
-- `npm test`: 19 arquivos, 126 testes passados.
+- `npm test`: 20 arquivos, 129 testes passados.
 - `npm run smoke:local`: preview local abriu e assets do build responderam HTTP 200.
 - `npm run checklist:final`: 8/8 itens da checklist cobertos por contrato e evidências.
 - `npm run serve:dist`: demo build abre `dist` em servidor estático Node.
