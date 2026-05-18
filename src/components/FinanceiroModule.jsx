@@ -39,7 +39,7 @@ function buildOperationTransactions(activeOperation) {
       tipo: 'CREDITO',
       desc: `Receita estimada DU-E ${documentos.due.numero}`,
       valor: toBRL(documentos.due.valorFOB, documentos.due.moeda),
-      banco: 'Operacao ativa',
+      banco: 'Operação ativa',
     });
   }
 
@@ -50,7 +50,7 @@ function buildOperationTransactions(activeOperation) {
       tipo: 'DEBITO',
       desc: `Valor CIF DUIMP ${documentos.duimp.numero}`,
       valor: -toBRL(documentos.duimp.valorCIF, documentos.duimp.moeda),
-      banco: 'Operacao ativa',
+      banco: 'Operação ativa',
     });
   }
 
@@ -61,7 +61,7 @@ function buildOperationTransactions(activeOperation) {
       tipo: 'DEBITO',
       desc: `Tributos estimados ${documentos.duimp?.numero || activeOperation.id}`,
       valor: -toNumber(financeiro.tributos),
-      banco: 'DARF/GNRE de prática',
+      banco: 'DARF/GNRE',
     });
   }
 
@@ -71,7 +71,7 @@ function buildOperationTransactions(activeOperation) {
       id: `op-cambio-${documentos.contratoCambio.numero}`,
       data: documentos.contratoCambio.data,
       tipo: signal > 0 ? 'CREDITO' : 'DEBITO',
-      desc: `Contrato de cambio ${documentos.contratoCambio.numero}`,
+      desc: `Contrato de câmbio ${documentos.contratoCambio.numero}`,
       valor: signal * toNumber(documentos.contratoCambio.valorBRL),
       banco: documentos.contratoCambio.banco || 'Banco negociador',
     });
@@ -122,7 +122,7 @@ function buildOperationTransactions(activeOperation) {
       id: `op-fechamento-${fechamento.id || fechamento.numero}`,
       data: fechamento.dataLiquidacao,
       tipo: impactoCaixa >= 0 ? 'CREDITO' : 'DEBITO',
-      desc: `Liquidacao cambio ${fechamento.numero} - ${fechamento.tipoOrigem} ${fechamento.origemNumero}`,
+      desc: `Liquidação câmbio ${fechamento.numero} - ${fechamento.tipoOrigem} ${fechamento.origemNumero}`,
       valor: impactoCaixa,
       banco: fechamento.banco || 'Banco liquidante',
     });
@@ -135,11 +135,11 @@ export default function FinanceiroModule({ activeEmpresa, activeOperation }) {
   const [tab, setTab] = useState('extrato');
 
   const transacoesExemplo = [
-    { id: 1, data: '2025-02-20', tipo: 'CREDITO', desc: 'Recebimento Exportacao - DUE 25BR...456-7', valor: 289000.00, banco: 'Banco do Brasil' },
-    { id: 2, data: '2025-02-18', tipo: 'DEBITO', desc: 'Pagamento de Tributos DAE - DUIMP 25/0002456', valor: -45230.50, banco: 'Itau Unibanco' },
-    { id: 3, data: '2025-02-15', tipo: 'DEBITO', desc: 'AFRMM - Frete Maritimo', valor: -4200.00, banco: 'Banco do Brasil' },
-    { id: 4, data: '2025-02-10', tipo: 'CREDITO', desc: 'Antecipacao ACC - Contrato 2025/000098', valor: 500000.00, banco: 'Banco Safra' },
-    { id: 5, data: '2025-02-05', tipo: 'DEBITO', desc: 'Pagamento Fornecedor Estrangeiro - INV-2024100', valor: -180000.00, banco: 'Bradesco' },
+    { id: 1, data: '2025-02-20', tipo: 'CREDITO', desc: 'Recebimento Exportação - DU-E 25BR...456-7', valor: 289000.00, banco: 'Banco do Brasil' },
+    { id: 2, data: '2025-02-18', tipo: 'DEBITO', desc: 'Pagamento de Tributos DAE - DUIMP 25/0002456', valor: -45230.50, banco: 'Itaú Unibanco' },
+    { id: 3, data: '2025-02-15', tipo: 'DEBITO', desc: 'AFRMM - Frete Marítimo', valor: -4200.00, banco: 'Banco do Brasil' },
+    { id: 4, data: '2025-02-10', tipo: 'CREDITO', desc: 'Antecipação ACC - Contrato 2025/000098', valor: 500000.00, banco: 'Banco Safra' },
+    { id: 5, data: '2025-02-05', tipo: 'DEBITO', desc: 'Pagamento fornecedor estrangeiro - INV-2024100', valor: -180000.00, banco: 'Bradesco' },
   ];
 
   const operationTransactions = useMemo(() => buildOperationTransactions(activeOperation), [activeOperation]);
@@ -170,11 +170,11 @@ export default function FinanceiroModule({ activeEmpresa, activeOperation }) {
     <div className="fade-in">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: '#071D41' }}>Financeiro / Tributario</h2>
-          <p style={{ fontSize: 13, color: '#888', marginTop: 4 }}>Controle de pagamentos, cambio e tributos vinculados a operacao ativa</p>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: '#071D41' }}>Financeiro / Tributário</h2>
+          <p style={{ fontSize: 13, color: '#888', marginTop: 4 }}>Controle de pagamentos, câmbio e tributos vinculados à operação ativa</p>
           {activeOperation && (
             <div style={{ fontSize: 12, color: '#555', marginTop: 6 }}>
-              Operacao ativa: <strong>{activeOperation.id}</strong> ({activeOperation.tipo})
+              Operação ativa: <strong>{activeOperation.id}</strong> ({activeOperation.tipo})
             </div>
           )}
         </div>
@@ -182,13 +182,13 @@ export default function FinanceiroModule({ activeEmpresa, activeOperation }) {
 
       <div className="gov-tabs" style={{ marginBottom: 16 }}>
         <button className={`gov-tab ${tab === 'extrato' ? 'active' : ''}`} onClick={() => setTab('extrato')}>
-          <DollarSign size={16} /> Extrato de Operacoes
+          <DollarSign size={16} /> Extrato de Operações
         </button>
         <button className={`gov-tab ${tab === 'tributos' ? 'active' : ''}`} onClick={() => setTab('tributos')}>
           <FileText size={16} /> Tributos a Recolher
         </button>
         <button className={`gov-tab ${tab === 'contas' ? 'active' : ''}`} onClick={() => setTab('contas')}>
-          <CreditCard size={16} /> Contas Bancarias
+          <CreditCard size={16} /> Contas Bancárias
         </button>
       </div>
 
@@ -197,14 +197,14 @@ export default function FinanceiroModule({ activeEmpresa, activeOperation }) {
           <div className="gov-card" style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', gap: 24, padding: 20 }}>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, color: '#555', marginBottom: 4 }}>Empresa Ativa</div>
+                <div style={{ fontSize: 12, color: '#555', marginBottom: 4 }}>Empresa ativa</div>
                 <div style={{ fontSize: 16, fontWeight: 700, color: '#071D41' }}>
-                  {activeEmpresa ? activeEmpresa.razaoSocial : 'Empresa Padrao (sem selecao)'}
+                  {activeEmpresa ? activeEmpresa.razaoSocial : 'Nenhuma empresa selecionada'}
                 </div>
               </div>
               <div style={{ width: 1, background: '#eee' }}></div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, color: '#555', marginBottom: 4 }}>Saldo Disponivel Estimado</div>
+                <div style={{ fontSize: 12, color: '#555', marginBottom: 4 }}>Saldo disponível estimado</div>
                 {activeEmpresa ? (
                   <div style={{ fontSize: 24, fontWeight: 800, color: saldoTotal >= 0 ? '#168821' : '#E52207' }}>
                     {brlFormatter.format(saldoTotal)}
@@ -231,7 +231,7 @@ export default function FinanceiroModule({ activeEmpresa, activeOperation }) {
                 <div style={{ fontSize: 18, fontWeight: 800, color: tributosPendentes > 0 ? '#E52207' : '#168821' }}>{brlFormatter.format(tributosPendentes)}</div>
               </div>
               <div className="gov-card" style={{ padding: 16 }}>
-                <div style={{ fontSize: 12, color: '#555' }}>Cambio contratado</div>
+                <div style={{ fontSize: 12, color: '#555' }}>Câmbio contratado</div>
                 <div style={{ fontSize: 18, fontWeight: 800, color: '#1351B4' }}>{brlFormatter.format(cambioBRL)}</div>
               </div>
               <div className="gov-card" style={{ padding: 16 }}>
@@ -239,7 +239,7 @@ export default function FinanceiroModule({ activeEmpresa, activeOperation }) {
                 <div style={{ fontSize: 18, fontWeight: 800, color: hedgeImpactBRL >= 0 ? '#168821' : '#E52207' }}>{brlFormatter.format(hedgeImpactBRL)}</div>
               </div>
               <div className="gov-card" style={{ padding: 16 }}>
-                <div style={{ fontSize: 12, color: '#555' }}>Cambio liquidado</div>
+                <div style={{ fontSize: 12, color: '#555' }}>Câmbio liquidado</div>
                 <div style={{ fontSize: 18, fontWeight: 800, color: fechamentoCambioBRL >= 0 ? '#168821' : '#E52207' }}>{brlFormatter.format(fechamentoCambioBRL)}</div>
               </div>
             </div>
@@ -247,13 +247,13 @@ export default function FinanceiroModule({ activeEmpresa, activeOperation }) {
 
           <div className="gov-card">
             <div className="gov-card-header">
-              <h3>Movimentacoes Recentes</h3>
+              <h3>Movimentações recentes</h3>
             </div>
             <table className="gov-table">
               <thead>
                 <tr>
                   <th>Data</th>
-                  <th>Operacao</th>
+                  <th>Operação</th>
                   <th>Banco</th>
                   <th style={{ textAlign: 'right' }}>Valor (R$)</th>
                 </tr>
@@ -282,7 +282,7 @@ export default function FinanceiroModule({ activeEmpresa, activeOperation }) {
         tributosPendentes > 0 ? (
           <div className="gov-card">
             <div className="gov-card-header">
-              <h3>Guias de prática vinculadas à operação</h3>
+              <h3>Guias vinculadas à operação</h3>
             </div>
             <table className="gov-table">
               <thead>
@@ -307,14 +307,14 @@ export default function FinanceiroModule({ activeEmpresa, activeOperation }) {
           <div className="gov-card" style={{ padding: 40, textAlign: 'center', color: '#888' }}>
             <AlertCircle size={40} style={{ opacity: 0.3, marginBottom: 8 }} /><br />
             Nenhum tributo pendente de recolhimento no momento.
-            <p style={{ marginTop: 8, fontSize: 12 }}>As guias vinculadas a DUIMPs registradas aparecerão aqui para prática de quitação.</p>
+            <p style={{ marginTop: 8, fontSize: 12 }}>As guias vinculadas a DUIMPs registradas aparecerão aqui para quitação.</p>
           </div>
         )
       )}
 
       {tab === 'contas' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
-          {['Banco do Brasil S.A. - C/C Exportacao', 'Itau Unibanco S.A. - C/C Movimento', 'Banco Safra N.A. - Conta Cambio'].map((c, i) => (
+          {['Banco do Brasil S.A. - C/C Exportação', 'Itaú Unibanco S.A. - C/C Movimento', 'Banco Safra N.A. - Conta Câmbio'].map((c, i) => (
             <div key={i} className="gov-card" style={{ padding: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                 <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#F0F3F7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -322,7 +322,7 @@ export default function FinanceiroModule({ activeEmpresa, activeOperation }) {
                 </div>
                 <div style={{ fontWeight: 600, fontSize: 14 }}>{c}</div>
               </div>
-              <div style={{ fontSize: 12, color: '#555', marginBottom: 4 }}>Agencia: 000{i + 1} | Conta: 12345-{i}</div>
+              <div style={{ fontSize: 12, color: '#555', marginBottom: 4 }}>Agência: 000{i + 1} | Conta: 12345-{i}</div>
               <div style={{ fontSize: 12, display: 'flex', justifyContent: 'space-between', marginTop: 12, borderTop: '1px solid #eee', paddingTop: 8 }}>
                 <span className="gov-badge gov-badge-success">Ativa</span>
               </div>

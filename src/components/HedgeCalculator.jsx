@@ -5,15 +5,15 @@ import { cotacoesPTAX } from '../data/cambio';
 const HEDGE_INSTRUMENTS = {
   NDF: {
     label: 'NDF',
-    desc: 'Contrato sem entrega fisica de moeda. No vencimento, liquida apenas a diferenca entre taxa protegida e taxa de mercado.',
+    desc: 'Contrato sem entrega física de moeda. No vencimento, liquida apenas a diferença entre taxa protegida e taxa de mercado.',
   },
   FORWARD: {
     label: 'Forward',
     desc: 'Contrato a termo com taxa travada para uma liquidação futura.',
   },
   OPTION: {
-    label: 'Opcao',
-    desc: 'Protecao com direito, mas nao obrigacao, de exercer a taxa protegida. Inclui premio estimado.',
+    label: 'Opção',
+    desc: 'Proteção com direito, mas não obrigação, de exercer a taxa protegida. Inclui prêmio estimado.',
   },
 };
 
@@ -224,7 +224,7 @@ export default function HedgeCalculator({ activeOperation, saveDocument, addOper
     setError('');
 
     if (!activeOperation) {
-      setError('Crie ou selecione uma operacao antes de registrar hedge.');
+      setError('Crie ou selecione uma operação antes de registrar hedge.');
       return;
     }
 
@@ -234,7 +234,7 @@ export default function HedgeCalculator({ activeOperation, saveDocument, addOper
     }
 
     if (calculo.taxaProtegida <= 0 || calculo.taxaCenario <= 0) {
-      setError('Informe taxa protegida e taxa de cenario validas.');
+      setError('Informe taxa protegida e taxa de cenário válidas.');
       return;
     }
 
@@ -279,7 +279,7 @@ export default function HedgeCalculator({ activeOperation, saveDocument, addOper
     saveDocument?.('hedgeCambio', hedge, { append: true });
     addOperationEvent?.({
       tipo: 'CAMBIO',
-      descricao: `${hedge.tipo} ${hedge.numero} registrado para proteger ${formatME(hedge.valorCobertoME, hedge.moeda)} na operacao ${activeOperation.id}.`,
+      descricao: `${hedge.tipo} ${hedge.numero} registrado para proteger ${formatME(hedge.valorCobertoME, hedge.moeda)} na operação ${activeOperation.id}.`,
     });
   };
 
@@ -289,7 +289,7 @@ export default function HedgeCalculator({ activeOperation, saveDocument, addOper
     <div>
       <div className="gov-alert gov-alert-info" style={{ marginBottom: 16 }}>
         <ShieldCheck size={18} />
-        <span>Hedge cambial para prática financeira. NDF liquida apenas a diferença financeira; não há entrega física de moeda.</span>
+        <span>Hedge cambial para análise financeira. NDF liquida apenas a diferença financeira; não há entrega física de moeda.</span>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 16 }}>
@@ -320,7 +320,7 @@ export default function HedgeCalculator({ activeOperation, saveDocument, addOper
         <div className="gov-card-header">
           <h3>Calculadora de hedge</h3>
           <button className="gov-btn gov-btn-secondary gov-btn-sm" onClick={() => setForm(buildInitialHedgeForm(activeOperation))}>
-            <RefreshCw size={14} /> Recarregar sugestoes
+            <RefreshCw size={14} /> Recarregar sugestões
           </button>
         </div>
         <div className="gov-card-body">
@@ -332,10 +332,10 @@ export default function HedgeCalculator({ activeOperation, saveDocument, addOper
               </select>
             </div>
             <div className="gov-field">
-              <label className="gov-label">Exposicao cambial</label>
+              <label className="gov-label">Exposição cambial</label>
               <select className="gov-input" value={form.exposicao} onChange={e => updateField('exposicao', e.target.value)}>
-                <option value="RECEBER">Receber moeda estrangeira (exportacao)</option>
-                <option value="PAGAR">Pagar moeda estrangeira (importacao)</option>
+                <option value="RECEBER">Receber moeda estrangeira (exportação)</option>
+                <option value="PAGAR">Pagar moeda estrangeira (importação)</option>
               </select>
             </div>
             <div className="gov-field">
@@ -371,18 +371,18 @@ export default function HedgeCalculator({ activeOperation, saveDocument, addOper
               <input type="number" step="0.0001" className="gov-input" value={form.taxaProtegida} onChange={e => updateField('taxaProtegida', e.target.value)} />
             </div>
             <div className="gov-field">
-              <label className="gov-label">Taxa de cenario</label>
+              <label className="gov-label">Taxa de cenário</label>
               <input type="number" step="0.0001" className="gov-input" value={form.taxaCenario} onChange={e => updateField('taxaCenario', e.target.value)} />
             </div>
           </div>
 
           <div className="gov-form-row cols-3">
             <div className="gov-field">
-              <label className="gov-label">Premio da opcao (%)</label>
+              <label className="gov-label">Prêmio da opção (%)</label>
               <input type="number" step="0.01" className="gov-input" value={form.premioPercentual}
                 onChange={e => updateField('premioPercentual', e.target.value)}
                 disabled={form.instrumento !== 'OPTION'} />
-              <div className="gov-field-hint">Usado somente quando o instrumento for Opcao.</div>
+              <div className="gov-field-hint">Usado somente quando o instrumento for Opção.</div>
             </div>
             <div className="gov-field">
               <label className="gov-label">Banco</label>
@@ -397,10 +397,10 @@ export default function HedgeCalculator({ activeOperation, saveDocument, addOper
           </div>
 
           <div className="gov-field">
-            <label className="gov-label">Observacoes</label>
+            <label className="gov-label">Observações</label>
             <textarea className="gov-input" rows={2} value={form.observacoes}
               onChange={e => updateField('observacoes', e.target.value)}
-              placeholder="Ex: proteger fluxo de caixa, hedge parcial, cenario conservador..." />
+              placeholder="Ex: proteger fluxo de caixa, hedge parcial, cenário conservador..." />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginTop: 16 }}>
@@ -409,7 +409,7 @@ export default function HedgeCalculator({ activeOperation, saveDocument, addOper
               <strong style={{ fontSize: 18, color: '#071D41' }}>{formatME(calculo.valorCobertoME, form.moeda)}</strong>
             </div>
             <div style={{ padding: 14, background: '#F8FAFB', borderRadius: 8 }}>
-              <div style={{ fontSize: 12, color: '#555' }}>Sem hedge no cenario</div>
+              <div style={{ fontSize: 12, color: '#555' }}>Sem hedge no cenário</div>
               <strong style={{ fontSize: 18, color: '#071D41' }}>{brlFormatter.format(calculo.semHedgeBRL)}</strong>
             </div>
             <div style={{ padding: 14, background: '#F8FAFB', borderRadius: 8 }}>
@@ -425,7 +425,7 @@ export default function HedgeCalculator({ activeOperation, saveDocument, addOper
           <div style={{ marginTop: 12, padding: 12, background: '#F8FAFB', borderRadius: 8, fontSize: 12, color: '#555' }}>
             Taxa efetiva estimada: <strong>R$ {calculo.taxaEfetiva.toFixed(4)}</strong> por 1 {form.moeda}.
             Ajuste financeiro estimado: <strong>{brlFormatter.format(calculo.ajusteDerivativo)}</strong>.
-            {form.instrumento === 'OPTION' && <> Premio estimado: <strong>{brlFormatter.format(calculo.premioBRL)}</strong>.</>}
+            {form.instrumento === 'OPTION' && <> Prêmio estimado: <strong>{brlFormatter.format(calculo.premioBRL)}</strong>.</>}
           </div>
 
           {error && (
@@ -444,15 +444,15 @@ export default function HedgeCalculator({ activeOperation, saveDocument, addOper
 
       <div className="gov-card">
         <div className="gov-card-header">
-          <h3>Hedges vinculados a operacao</h3>
+          <h3>Hedges vinculados à operação</h3>
         </div>
         {hedgesRegistrados.length > 0 ? (
           <table className="gov-table">
             <thead>
               <tr>
-                <th>Numero</th>
+                <th>Número</th>
                 <th>Tipo</th>
-                <th>Exposicao</th>
+                <th>Exposição</th>
                 <th>Documento</th>
                 <th>Valor protegido</th>
                 <th>Taxa protegida</th>
@@ -479,7 +479,7 @@ export default function HedgeCalculator({ activeOperation, saveDocument, addOper
           </table>
         ) : (
           <div style={{ padding: 24, color: '#888', textAlign: 'center' }}>
-            Nenhum NDF, forward ou opcao registrado para a operacao ativa.
+            Nenhum NDF, forward ou opção registrado para a operação ativa.
           </div>
         )}
       </div>

@@ -5,18 +5,18 @@ import HedgeCalculator from './HedgeCalculator';
 
 const FINIMP_TIPO = {
   code: 'FINIMP',
-  nome: 'FINIMP (Financiamento a Importacao)',
-  desc: 'Financiamento em moeda estrangeira para pagar o fornecedor externo e liquidar a importacao em prazo futuro.',
-  prazo: '30-360 dias, conforme banco e operacao',
-  usoCom: 'Importacoes com prazo, protecao de caixa e pagamento ao fornecedor',
+  nome: 'FINIMP (Financiamento à Importação)',
+  desc: 'Financiamento em moeda estrangeira para pagar o fornecedor externo e liquidar a importação em prazo futuro.',
+  prazo: '30-360 dias, conforme banco e operação',
+  usoCom: 'Importações com prazo, proteção de caixa e pagamento ao fornecedor',
 };
 
 const NDF_TIPO = {
   code: 'NDF',
   nome: 'NDF (Non-Deliverable Forward)',
-  desc: 'Derivativo cambial sem entrega fisica de moeda. No vencimento, liquida apenas a diferenca financeira entre taxa contratada e taxa de mercado.',
+  desc: 'Derivativo cambial sem entrega física de moeda. No vencimento, liquida apenas a diferença financeira entre taxa contratada e taxa de mercado.',
   prazo: 'Conforme contrato, normalmente 30-360 dias',
-  usoCom: 'Hedge de exportacoes/importacoes sem movimentar a moeda estrangeira',
+  usoCom: 'Hedge de exportações/importações sem movimentar a moeda estrangeira',
 };
 
 function ensureTipoContrato(base, tipo) {
@@ -31,8 +31,8 @@ const tiposContratoCambioExpandidos = ensureTipoContrato(
 const MODALIDADES_OPERACIONAIS = {
   ACC: {
     nome: 'ACC',
-    titulo: 'Pre-embarque exportacao',
-    descricao: 'Adiantamento ao exportador antes do embarque, vinculado a uma exportacao futura.',
+    titulo: 'Pré-embarque exportação',
+    descricao: 'Adiantamento ao exportador antes do embarque, vinculado a uma exportação futura.',
     prazoDias: 180,
     jurosAno: 8.5,
     iofPercentual: 0,
@@ -40,8 +40,8 @@ const MODALIDADES_OPERACIONAIS = {
   },
   ACE: {
     nome: 'ACE',
-    titulo: 'Pos-embarque exportacao',
-    descricao: 'Antecipacao ao exportador depois do embarque, contra documentos comerciais/cambiais.',
+    titulo: 'Pós-embarque exportação',
+    descricao: 'Antecipação ao exportador depois do embarque, contra documentos comerciais/cambiais.',
     prazoDias: 210,
     jurosAno: 7.9,
     iofPercentual: 0,
@@ -49,7 +49,7 @@ const MODALIDADES_OPERACIONAIS = {
   },
   FINIMP: {
     nome: 'FINIMP',
-    titulo: 'Financiamento importacao',
+    titulo: 'Financiamento importação',
     descricao: 'Banco financia o pagamento ao fornecedor externo e o importador liquida no vencimento.',
     prazoDias: 180,
     jurosAno: 10.5,
@@ -60,7 +60,7 @@ const MODALIDADES_OPERACIONAIS = {
 
 const BANCOS_CAMBIO = [
   'Banco do Brasil S.A.',
-  'Itau Unibanco S.A.',
+  'Itaú Unibanco S.A.',
   'Banco Bradesco S.A.',
   'Banco Santander',
   'Caixa Economica Federal',
@@ -477,7 +477,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
     const ptax = getLatestRate(novoContrato.moeda)?.venda;
     const taxa = (isFinite(taxaDigitada) && taxaDigitada > 0) ? taxaDigitada : ptax;
     if (!taxa) {
-      setContratoError('Taxa invalida e PTAX indisponivel. Informe a taxa de cambio manualmente.');
+      setContratoError('Taxa inválida e PTAX indisponível. Informe a taxa de câmbio manualmente.');
       return;
     }
     const valor = parseFloat(novoContrato.valor) || 0;
@@ -500,7 +500,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
     saveDocument?.('contratoCambio', novo);
     addOperationEvent?.({
       tipo: 'CAMBIO',
-      descricao: `Contrato de cambio ${numero} registrado na operacao ${activeOperation?.id || 'atual'}.`,
+      descricao: `Contrato de câmbio ${numero} registrado na operação ${activeOperation?.id || 'atual'}.`,
     });
     setShowNovoContrato(false);
     setNovoContrato({ tipo: 'PRONTO', moeda: 'USD', valor: '', taxaNegociada: '', banco: '', prazo: '', empresa: '' });
@@ -510,7 +510,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
     setOperacionalError('');
 
     if (!activeOperation) {
-      setOperacionalError('Crie ou selecione uma operacao antes de registrar ACC/ACE/FINIMP.');
+      setOperacionalError('Crie ou selecione uma operação antes de registrar ACC/ACE/FINIMP.');
       return;
     }
 
@@ -520,7 +520,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
     }
 
     if (calculoOperacional.taxaCambio <= 0) {
-      setOperacionalError('Informe uma taxa de cambio valida ou selecione uma moeda com PTAX disponivel.');
+      setOperacionalError('Informe uma taxa de câmbio válida ou selecione uma moeda com PTAX disponível.');
       return;
     }
 
@@ -554,7 +554,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
     saveDocument?.('financiamentoCambio', operacao, { append: true });
     addOperationEvent?.({
       tipo: 'CAMBIO',
-      descricao: `${operacao.tipo} ${operacao.numero} registrado para ${formatME(operacao.valorME, operacao.moeda)} na operacao ${activeOperation.id}.`,
+      descricao: `${operacao.tipo} ${operacao.numero} registrado para ${formatME(operacao.valorME, operacao.moeda)} na operação ${activeOperation.id}.`,
     });
   };
 
@@ -574,19 +574,19 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
   const confirmarLiquidacao = () => {
     if (!contratoParaLiquidar) return;
     if (!activeOperation) {
-      setLiquidacaoError('Selecione uma operacao antes de liquidar cambio.');
+      setLiquidacaoError('Selecione uma operação antes de liquidar câmbio.');
       return;
     }
     if (!liquidacaoForm.dataLiquidacao) {
-      setLiquidacaoError('Informe a data de liquidacao.');
+      setLiquidacaoError('Informe a data de liquidação.');
       return;
     }
     if (calculoLiquidacao.taxaLiquidacao <= 0) {
-      setLiquidacaoError('Informe a taxa PTAX de liquidacao (valor positivo).');
+      setLiquidacaoError('Informe a taxa PTAX de liquidação (valor positivo).');
       return;
     }
     if (toNumber(contratoParaLiquidar.valorME) <= 0) {
-      setLiquidacaoError('O item selecionado nao possui valor em moeda estrangeira valido.');
+      setLiquidacaoError('O item selecionado não possui valor em moeda estrangeira válido.');
       return;
     }
 
@@ -629,7 +629,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
     saveDocument?.('fechamentoCambio', fechamento, { append: true });
     addOperationEvent?.({
       tipo: 'CAMBIO',
-      descricao: `Fechamento ${fechamento.numero} liquidou ${fechamento.tipoOrigem} ${fechamento.origemNumero}. Taxa contratada: ${fechamento.taxaContratada.toFixed(4)} / Taxa liquidacao: ${fechamento.taxaLiquidacao.toFixed(4)} / Caixa: ${brlFormatter.format(fechamento.impactoCaixaBRL)}.`,
+      descricao: `Fechamento ${fechamento.numero} liquidou ${fechamento.tipoOrigem} ${fechamento.origemNumero}. Taxa contratada: ${fechamento.taxaContratada.toFixed(4)} / Taxa liquidação: ${fechamento.taxaLiquidacao.toFixed(4)} / Caixa: ${brlFormatter.format(fechamento.impactoCaixaBRL)}.`,
     });
     setShowLiquidacaoModal(false);
     setContratoParaLiquidar(null);
@@ -645,11 +645,11 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
     <div className="fade-in">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: '#071D41' }}>Cambio e Contratos</h2>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: '#071D41' }}>Câmbio e Contratos</h2>
           <p style={{ fontSize: 13, color: '#888', marginTop: 4 }}>Cotações PTAX de referência, contratos, financiamentos e hedge cambial</p>
           {activeOperation && (
             <div style={{ fontSize: 12, color: '#555', marginTop: 6 }}>
-              Operacao vinculada: <strong>{activeOperation.id}</strong> - {activeEmpresa?.razaoSocial || 'empresa nao definida'}
+              Operação vinculada: <strong>{activeOperation.id}</strong> - {activeEmpresa?.razaoSocial || 'empresa não definida'}
             </div>
           )}
         </div>
@@ -657,13 +657,13 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
 
       <div className="gov-tabs" style={{ marginBottom: 16 }}>
         <button className={`gov-tab ${tab === 'cotacoes' ? 'active' : ''}`} onClick={() => setTab('cotacoes')}>
-          <TrendingUp size={16} /> Cotacoes PTAX
+          <TrendingUp size={16} /> Cotações PTAX
         </button>
         <button className={`gov-tab ${tab === 'conversor' ? 'active' : ''}`} onClick={() => setTab('conversor')}>
           <DollarSign size={16} /> Conversor
         </button>
         <button className={`gov-tab ${tab === 'contratos' ? 'active' : ''}`} onClick={() => setTab('contratos')}>
-          <FileText size={16} /> Contratos de Cambio
+          <FileText size={16} /> Contratos de Câmbio
         </button>
         <button className={`gov-tab ${tab === 'operacional' ? 'active' : ''}`} onClick={() => setTab('operacional')}>
           <ArrowRight size={16} /> ACC/ACE/FINIMP
@@ -682,7 +682,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
       {tab === 'cotacoes' && (
         <div>
           <div className="gov-alert gov-alert-info" style={{ marginBottom: 16 }}>
-            <span>Cotações de referência para prática financeira. Baseadas em taxas PTAX aproximadas.</span>
+            <span>Cotações de referência para análise financeira. Baseadas em taxas PTAX aproximadas.</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
             {cotacoesPTAX.map(cot => {
@@ -755,7 +755,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
         <div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
             <button className="gov-btn gov-btn-primary" onClick={() => setShowNovoContrato(true)}>
-              + Novo Contrato de Cambio
+              + Novo Contrato de Câmbio
             </button>
           </div>
           <div className="gov-card">
@@ -799,7 +799,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
             <div className="gov-modal-overlay" onClick={() => setShowNovoContrato(false)}>
               <div className="gov-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 560 }}>
                 <div className="gov-modal-header">
-                  <h3>Novo Contrato de Cambio</h3>
+                  <h3>Novo Contrato de Câmbio</h3>
                   <button className="gov-modal-close" onClick={() => setShowNovoContrato(false)}>x</button>
                 </div>
                 <div className="gov-modal-body">
@@ -874,7 +874,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
       {tab === 'operacional' && (
         <div>
           <div className="gov-alert gov-alert-info" style={{ marginBottom: 16 }}>
-            <span>Use esta aba para simular ACC/ACE na exportacao e FINIMP na importacao. Os valores ficam salvos na operacao ativa.</span>
+            <span>Use esta aba para estruturar ACC/ACE na exportação e FINIMP na importação. Os valores ficam salvos na operação ativa.</span>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 16 }}>
@@ -904,9 +904,9 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
 
           <div className="gov-card" style={{ marginBottom: 16 }}>
             <div className="gov-card-header">
-              <h3>Simulacao operacional - {modalidadeAtual.nome}</h3>
+              <h3>Estruturação operacional - {modalidadeAtual.nome}</h3>
               <button className="gov-btn gov-btn-secondary gov-btn-sm" onClick={() => setOperacionalForm(buildInitialOperationalForm(activeOperation))}>
-                <RefreshCw size={14} /> Recarregar sugestoes
+                <RefreshCw size={14} /> Recarregar sugestões
               </button>
             </div>
             <div className="gov-card-body">
@@ -932,7 +932,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
 
               <div className="gov-form-row cols-3">
                 <div className="gov-field">
-                  <label className="gov-label">Taxa de cambio</label>
+                  <label className="gov-label">Taxa de câmbio</label>
                   <input type="number" step="0.0001" className="gov-input" value={operacionalForm.taxaCambio}
                     onChange={e => updateOperacionalField('taxaCambio', e.target.value)} />
                   <div className="gov-field-hint">PTAX venda sugerida: {getLatestRate(operacionalForm.moeda)?.venda?.toFixed(4) || '-'}</div>
@@ -969,7 +969,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
               </div>
 
               <div className="gov-field">
-                <label className="gov-label">Observacoes</label>
+                <label className="gov-label">Observações</label>
                 <textarea className="gov-input" rows={2} value={operacionalForm.observacoes}
                   onChange={e => updateOperacionalField('observacoes', e.target.value)}
                   placeholder="Ex: linha aprovada pelo banco, embarque previsto, documentos pendentes..." />
@@ -989,7 +989,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
                   <strong style={{ fontSize: 18, color: '#E52207' }}>{brlFormatter.format(calculoOperacional.iof)}</strong>
                 </div>
                 <div style={{ padding: 14, background: '#E6F4EA', borderRadius: 8 }}>
-                  <div style={{ fontSize: 12, color: '#555' }}>{operacionalForm.modalidade === 'FINIMP' ? 'Desembolso futuro estimado' : 'Credito liquido estimado'}</div>
+                  <div style={{ fontSize: 12, color: '#555' }}>{operacionalForm.modalidade === 'FINIMP' ? 'Desembolso futuro estimado' : 'Crédito líquido estimado'}</div>
                   <strong style={{ fontSize: 18, color: '#168821' }}>{brlFormatter.format(calculoOperacional.valorLiquido)}</strong>
                 </div>
               </div>
@@ -1002,7 +1002,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
                 <button className="gov-btn gov-btn-primary" onClick={registrarOperacaoCambio}>
-                  Registrar {operacionalForm.modalidade} na operacao
+                  Registrar {operacionalForm.modalidade} na operação
                 </button>
               </div>
             </div>
@@ -1010,13 +1010,13 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
 
           <div className="gov-card">
             <div className="gov-card-header">
-              <h3>Financiamentos vinculados a operacao</h3>
+              <h3>Financiamentos vinculados à operação</h3>
             </div>
             {operacoesRegistradas.length > 0 ? (
               <table className="gov-table">
                 <thead>
                   <tr>
-                    <th>Numero</th>
+                    <th>Número</th>
                     <th>Tipo</th>
                     <th>Documento</th>
                     <th>Banco</th>
@@ -1043,7 +1043,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
               </table>
             ) : (
               <div style={{ padding: 24, color: '#888', textAlign: 'center' }}>
-                Nenhum ACC, ACE ou FINIMP registrado para a operacao ativa.
+                Nenhum ACC, ACE ou FINIMP registrado para a operação ativa.
               </div>
             )}
           </div>
@@ -1062,7 +1062,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
         <div>
           <div className="gov-alert gov-alert-info" style={{ marginBottom: 16 }}>
             <Lock size={18} />
-            <span>Fechamento separa a contratacao cambial da liquidacao financeira. Aqui voce baixa contratos, ACC/ACE/FINIMP e hedges contra uma taxa de liquidacao.</span>
+            <span>Fechamento separa a contratação cambial da liquidação financeira. Aqui você baixa contratos, ACC/ACE/FINIMP e hedges contra uma taxa de liquidação.</span>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 16 }}>
@@ -1071,18 +1071,18 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
               <strong style={{ fontSize: 22, color: '#071D41' }}>{itensFechamento.length}</strong>
             </div>
             <div className="gov-card" style={{ padding: 16 }}>
-              <div style={{ fontSize: 12, color: '#555' }}>Abertos para liquidacao</div>
+              <div style={{ fontSize: 12, color: '#555' }}>Abertos para liquidação</div>
               <strong style={{ fontSize: 22, color: '#E52207' }}>{itensAbertos.length}</strong>
             </div>
             <div className="gov-card" style={{ padding: 16 }}>
-              <div style={{ fontSize: 12, color: '#555' }}>Liquidacoes registradas</div>
+              <div style={{ fontSize: 12, color: '#555' }}>Liquidações registradas</div>
               <strong style={{ fontSize: 22, color: '#168821' }}>{fechamentosRegistrados.length}</strong>
             </div>
           </div>
 
           <div className="gov-card" style={{ marginBottom: 16 }}>
             <div className="gov-card-header">
-              <h3>Contratacao x liquidacao</h3>
+              <h3>Contratação x liquidação</h3>
             </div>
             {itensFechamento.length > 0 ? (
               <table className="gov-table">
@@ -1096,7 +1096,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
                     <th>Valor contratado</th>
                     <th>Vencimento</th>
                     <th>Status</th>
-                    <th>Acao</th>
+                    <th>Ação</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1137,14 +1137,14 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
             ) : (
               <div style={{ padding: 28, textAlign: 'center', color: '#888' }}>
                 <AlertTriangle size={32} style={{ opacity: 0.35, marginBottom: 8 }} /><br />
-                Nenhum contrato, financiamento ou hedge vinculado a operacao ativa para liquidar.
+                Nenhum contrato, financiamento ou hedge vinculado à operação ativa para liquidar.
               </div>
             )}
           </div>
 
           <div className="gov-card">
             <div className="gov-card-header">
-              <h3>Historico de fechamentos</h3>
+              <h3>Histórico de fechamentos</h3>
             </div>
             {fechamentosRegistrados.length > 0 ? (
               <table className="gov-table">
@@ -1153,7 +1153,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
                     <th>Fechamento</th>
                     <th>Origem</th>
                     <th>Data</th>
-                    <th>Taxa liquidacao</th>
+                    <th>Taxa liquidação</th>
                     <th>Valor liquidado</th>
                     <th>Ajuste</th>
                     <th>Impacto caixa</th>
@@ -1179,7 +1179,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
               </table>
             ) : (
               <div style={{ padding: 24, color: '#888', textAlign: 'center' }}>
-                Nenhuma liquidacao registrada ainda.
+                Nenhuma liquidação registrada ainda.
               </div>
             )}
           </div>
@@ -1208,7 +1208,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
         <div className="gov-modal-overlay" onClick={() => setShowLiquidacaoModal(false)}>
           <div className="gov-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 720 }}>
             <div className="gov-modal-header">
-              <h3>Liquidar cambio - {contratoParaLiquidar.numero}</h3>
+              <h3>Liquidar câmbio - {contratoParaLiquidar.numero}</h3>
               <button className="gov-modal-close" onClick={() => setShowLiquidacaoModal(false)}>x</button>
             </div>
             <div className="gov-modal-body">
@@ -1219,7 +1219,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
                 </div>
                 <div style={{ padding: 12, background: '#F8FAFB', borderRadius: 8 }}>
                   <div style={{ fontSize: 11, color: '#555' }}>Fluxo</div>
-                  <strong>{contratoParaLiquidar.fluxo === 'ENTRADA' ? 'Entrada de recursos' : 'Saida de recursos'}</strong>
+                  <strong>{contratoParaLiquidar.fluxo === 'ENTRADA' ? 'Entrada de recursos' : 'Saída de recursos'}</strong>
                 </div>
                 <div style={{ padding: 12, background: '#F8FAFB', borderRadius: 8 }}>
                   <div style={{ fontSize: 11, color: '#555' }}>Valor ME</div>
@@ -1233,7 +1233,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
 
               <div className="gov-form-row cols-3">
                 <div className="gov-field">
-                  <label className="gov-label">Data de liquidacao</label>
+                  <label className="gov-label">Data de liquidação</label>
                   <input
                     type="date"
                     className="gov-input"
@@ -1242,7 +1242,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
                   />
                 </div>
                 <div className="gov-field">
-                  <label className="gov-label">Taxa de liquidacao</label>
+                  <label className="gov-label">Taxa de liquidação</label>
                   <input
                     type="number"
                     step="0.0001"
@@ -1253,7 +1253,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
                   <div className="gov-field-hint">PTAX venda sugerida: {getLatestRate(contratoParaLiquidar.moeda)?.venda?.toFixed(4) || '-'}</div>
                 </div>
                 <div className="gov-field">
-                  <label className="gov-label">Despesas bancarias (R$)</label>
+                  <label className="gov-label">Despesas bancárias (R$)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -1265,13 +1265,13 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
               </div>
 
               <div className="gov-field">
-                <label className="gov-label">Observacoes de liquidacao</label>
+                <label className="gov-label">Observações de liquidação</label>
                 <textarea
                   className="gov-input"
                   rows={2}
                   value={liquidacaoForm.observacoes}
                   onChange={e => setLiquidacaoForm(prev => ({ ...prev, observacoes: e.target.value }))}
-                  placeholder="Ex: liquidacao total, divergencia de taxa, baixa documental..."
+                  placeholder="Ex: liquidação total, divergência de taxa, baixa documental..."
                 />
               </div>
 
@@ -1307,7 +1307,7 @@ export default function CambioModule({ activeEmpresa, activeOperation, saveDocum
             <div className="gov-modal-footer">
               <button className="gov-btn gov-btn-secondary" onClick={() => setShowLiquidacaoModal(false)}>Cancelar</button>
               <button className="gov-btn gov-btn-primary" onClick={confirmarLiquidacao}>
-                <CheckCircle2 size={16} /> Confirmar liquidacao
+                <CheckCircle2 size={16} /> Confirmar liquidação
               </button>
             </div>
           </div>
