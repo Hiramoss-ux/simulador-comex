@@ -430,6 +430,27 @@ export default function LogisticaModule({
   const handleExportPdf = (doc) => {
     exportSimplePdf(buildLogisticsPdfDefinition(doc));
   };
+  const handlePrimaryDocumentAction = () => {
+    if (tab === 'invoice') {
+      generateInvoice();
+      setTab('docs');
+      return;
+    }
+    if (tab === 'packing') {
+      generatePackingList();
+      setTab('docs');
+      return;
+    }
+    if (tab === 'docs') {
+      setTab('bl');
+    }
+    setShowForm(true);
+  };
+  const primaryDocumentActionLabel = tab === 'invoice'
+    ? 'Emitir Fatura Comercial'
+    : tab === 'packing'
+      ? 'Emitir Packing List'
+      : 'Gerar Documento';
 
   useEffect(() => {
     if (!activeOperation) return;
@@ -496,8 +517,8 @@ export default function LogisticaModule({
             </div>
           )}
         </div>
-        <button className="gov-btn gov-btn-primary" onClick={() => setShowForm(true)}>
-          <Plus size={16} /> Gerar Documento
+        <button className="gov-btn gov-btn-primary" onClick={handlePrimaryDocumentAction}>
+          <Plus size={16} /> {primaryDocumentActionLabel}
         </button>
       </div>
 
