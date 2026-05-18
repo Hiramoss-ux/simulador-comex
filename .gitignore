@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Production/build outputs
+dist/
+release/
+
+# Local Vite/cache files
+.vite/
+
+# Runtime logs and tunnel output
+*.log
+*.err.log
+*.out.log
+vite-smoke.err.log
+vite-smoke.out.log
+
+# Local/editor/system files
+.DS_Store
+Thumbs.db
+.claude/
+
+# Generated evidence/artifacts
+artifacts/
+.grade_curricular_extraida.txt
+
+# Environment and private credentials
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12

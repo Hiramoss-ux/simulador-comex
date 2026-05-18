@@ -1,0 +1,565 @@
+// ============================================================
+// SIMULADOR COMEX — DADOS DE EMPRESAS MOCK
+// Base de dados para o módulo "Simulador de Empresas"
+// ============================================================
+
+export const empresasBrasileiras = [
+  {
+    id: 'br_01',
+    razaoSocial: 'AGRIBRASIL EXPORTADORA DE GRÃOS LTDA',
+    nomeFantasia: 'AgriBrasil',
+    cnpj: '12.345.678/0001-90',
+    ie: '123.456.789.012',
+    endereco: {
+      logradouro: 'Rodovia BR-163, km 15',
+      bairro: 'Distrito Industrial',
+      cidade: 'Sorriso',
+      uf: 'MT',
+      cep: '78890-000'
+    },
+    radar: 'ILIMITADA',
+    responsavel: 'Carlos Ferraz',
+    cpfResponsavel: '111.222.333-44',
+    atividade: 'Cultivo e exportação de soja e milho',
+    bancos: ['Banco do Brasil S.A.', 'Banco Santander Banespa S.A.'],
+    tipo: 'Exportadora',
+    ncmsPrincipais: ['1201.90.00', '1005.90.10']
+  },
+  {
+    id: 'br_02',
+    razaoSocial: 'TECH IMPORTAÇÕES E ELETRÔNICOS S/A',
+    nomeFantasia: 'Tech Import',
+    cnpj: '11.222.333/0001-44',
+    ie: '987.654.321.098',
+    endereco: {
+      logradouro: 'Av. Paulista, 1000 - Conj 150',
+      bairro: 'Bela Vista',
+      cidade: 'São Paulo',
+      uf: 'SP',
+      cep: '01310-100'
+    },
+    radar: 'LIMITADA',
+    responsavel: 'Ana Souza',
+    cpfResponsavel: '222.333.444-55',
+    atividade: 'Comércio atacadista de aparelhos telefônicos e informática',
+    bancos: ['Itaú Unibanco S.A.'],
+    tipo: 'Importadora',
+    ncmsPrincipais: ['8517.12.31', '8471.30.19']
+  },
+  {
+    id: 'br_03',
+    razaoSocial: 'CAFÉ PREMIUM DO BRASIL LTDA',
+    nomeFantasia: 'Café Premium',
+    cnpj: '98.765.432/0001-10',
+    ie: '444.555.666.777',
+    endereco: {
+      logradouro: 'Rodovia Fernão Dias, km 42',
+      bairro: 'Zona Rural',
+      cidade: 'Varginha',
+      uf: 'MG',
+      cep: '37000-000'
+    },
+    radar: 'ILIMITADA',
+    responsavel: 'Marcelo Ribeiro',
+    cpfResponsavel: '333.444.555-66',
+    atividade: 'Beneficiamento e exportação de café',
+    bancos: ['Banco Bradesco S.A.', 'Citibank N.A.'],
+    tipo: 'Exportadora',
+    ncmsPrincipais: ['0901.21.00', '0901.11.10']
+  },
+  {
+    id: 'br_04',
+    razaoSocial: 'AUTO MOTORS INDUSTRIA BRASILEIRA S/A',
+    nomeFantasia: 'Auto Motors',
+    cnpj: '55.666.777/0001-88',
+    ie: '222.111.000.999',
+    endereco: {
+      logradouro: 'Av. das Indústrias, 5000',
+      bairro: 'Polo Automotivo',
+      cidade: 'Sorocaba',
+      uf: 'SP',
+      cep: '18052-000'
+    },
+    radar: 'ILIMITADA',
+    responsavel: 'Roberto Almeida',
+    cpfResponsavel: '444.555.666-77',
+    atividade: 'Fabricação e importação de veículos e peças',
+    bancos: ['Banco Safra S.A.', 'Banco Santander'],
+    tipo: 'Mista',
+    ncmsPrincipais: ['8703.23.10']
+  },
+  {
+    id: 'br_05',
+    razaoSocial: 'CITRUS BRASIL IND. E COM. LTDA',
+    nomeFantasia: 'Citrus Brasil',
+    cnpj: '45.123.789/0001-22',
+    ie: '111.222.333.444',
+    endereco: {
+      logradouro: 'Rodovia Washington Luis, km 200',
+      bairro: 'Distrito Agroindustrial',
+      cidade: 'Araraquara',
+      uf: 'SP',
+      cep: '14800-000'
+    },
+    radar: 'ILIMITADA',
+    responsavel: 'Fernanda Lima',
+    cpfResponsavel: '555.666.777-88',
+    atividade: 'Produção e exportação de sucos',
+    bancos: ['Banco do Brasil S.A.'],
+    tipo: 'Exportadora',
+    ncmsPrincipais: ['2009.11.00']
+  },
+  {
+    id: 'br_06',
+    razaoSocial: 'FARMACÊUTICA SAÚDE LTDA',
+    nomeFantasia: 'FarmaSaúde',
+    cnpj: '22.333.444/0001-55',
+    ie: '666.777.888.999',
+    endereco: {
+      logradouro: 'Rua da Saúde, 120',
+      bairro: 'Vila Clementino',
+      cidade: 'São Paulo',
+      uf: 'SP',
+      cep: '04039-000'
+    },
+    radar: 'LIMITADA',
+    responsavel: 'Dr. Paulo Mendes',
+    cpfResponsavel: '666.777.888-99',
+    atividade: 'Importação e distribuição de medicamentos',
+    bancos: ['Banco Itaú BBA S.A.'],
+    tipo: 'Importadora',
+    ncmsPrincipais: ['3004.90.99']
+  },
+  {
+    id: 'br_07',
+    razaoSocial: 'VALE MINERAÇÃO S/A (SIMULADOR)',
+    nomeFantasia: 'Vale Simulada',
+    cnpj: '33.592.510/0001-54',
+    ie: '000.111.222.333',
+    endereco: {
+      logradouro: 'Av. das Minas, 500',
+      bairro: 'Centro',
+      cidade: 'Belo Horizonte',
+      uf: 'MG',
+      cep: '30110-000'
+    },
+    radar: 'ILIMITADA',
+    responsavel: 'João Silva',
+    cpfResponsavel: '777.888.999-00',
+    atividade: 'Extração e exportação de minérios',
+    bancos: ['Banco Bradesco S.A.', 'Citibank N.A.', 'JP Morgan'],
+    tipo: 'Exportadora',
+    ncmsPrincipais: ['2601.11.00']
+  },
+  {
+    id: 'br_08',
+    razaoSocial: 'FAST SHOES CALÇADOS LTDA',
+    nomeFantasia: 'Fast Shoes',
+    cnpj: '77.888.999/0001-00',
+    ie: '333.222.111.444',
+    endereco: {
+      logradouro: 'Rua do Couro, 45',
+      bairro: 'Polo Calçadista',
+      cidade: 'Franca',
+      uf: 'SP',
+      cep: '14400-000'
+    },
+    radar: 'EXPRESSA',
+    responsavel: 'Lucas Tavares',
+    cpfResponsavel: '888.999.000-11',
+    atividade: 'Fabricação e exportação de calçados de couro',
+    bancos: ['Caixa Econômica Federal'],
+    tipo: 'Exportadora',
+    ncmsPrincipais: ['6403.99.90']
+  },
+  {
+    id: 'br_09',
+    razaoSocial: 'MADEIRAS BRASIL EXPORTAÇÃO LTDA',
+    nomeFantasia: 'Madeiras Brasil',
+    cnpj: '88.999.000/0001-22',
+    ie: '555.444.333.222',
+    endereco: {
+      logradouro: 'BR-364, km 10',
+      bairro: 'Distrito Madeireiro',
+      cidade: 'Rio Branco',
+      uf: 'AC',
+      cep: '69900-000'
+    },
+    radar: 'LIMITADA',
+    responsavel: 'Ricardo Rocha',
+    cpfResponsavel: '999.000.111-22',
+    atividade: 'Extração, beneficiamento e exportação de madeira',
+    bancos: ['Banco do Brasil S.A.'],
+    tipo: 'Exportadora',
+    ncmsPrincipais: ['4407.11.00']
+  },
+  {
+    id: 'br_10',
+    razaoSocial: 'SUL CARNES FRIGORÍFICO S/A',
+    nomeFantasia: 'Sul Carnes',
+    cnpj: '99.000.111/0001-33',
+    ie: '777.666.555.444',
+    endereco: {
+      logradouro: 'Rodovia RS-122, km 40',
+      bairro: 'Zona Industrial',
+      cidade: 'Caxias do Sul',
+      uf: 'RS',
+      cep: '95000-000'
+    },
+    radar: 'ILIMITADA',
+    responsavel: 'Gerson Viana',
+    cpfResponsavel: '000.111.222-33',
+    atividade: 'Frigorífico e exportação de carnes',
+    bancos: ['Banco Sicredi', 'Banco do Brasil S.A.'],
+    tipo: 'Exportadora',
+    ncmsPrincipais: ['0202.30.00', '0207.14.00']
+  },
+  {
+    id: 'br_11',
+    razaoSocial: 'TEXTIL NORDESTE IND. BRASILEIRA S/A',
+    nomeFantasia: 'Têxtil Nordeste',
+    cnpj: '12.999.888/0001-44',
+    ie: '012.345.678.901',
+    endereco: {
+      logradouro: 'Av. Industrial, 300',
+      bairro: 'Distrito Têxtil',
+      cidade: 'Fortaleza',
+      uf: 'CE',
+      cep: '60000-000'
+    },
+    radar: 'ILIMITADA',
+    responsavel: 'Maria Santos',
+    cpfResponsavel: '111.999.888-77',
+    atividade: 'Fabricação e exportação de vestuário e tecidos',
+    bancos: ['Banco do Nordeste do Brasil S.A.'],
+    tipo: 'Mista',
+    ncmsPrincipais: ['6110.20.00', '5201.00.20']
+  },
+  {
+    id: 'br_12',
+    razaoSocial: 'PETROBRASIL QUÍMICA S.A.',
+    nomeFantasia: 'PetroQuímica Brasil',
+    cnpj: '33.000.167/0001-01',
+    ie: '987.654.321.098',
+    endereco: {
+      logradouro: 'Polo Petroquímico, km 10',
+      bairro: 'Zona Industrial',
+      cidade: 'Camaçari',
+      uf: 'BA',
+      cep: '42810-000'
+    },
+    radar: 'ILIMITADA',
+    responsavel: 'Carlos Lima',
+    cpfResponsavel: '222.888.777-66',
+    atividade: 'Fabricação de produtos petroquímicos',
+    bancos: ['Banco do Brasil S.A.', 'Caixa Econômica Federal'],
+    tipo: 'Exportadora',
+    ncmsPrincipais: ['3901.10.10', '2709.00.10']
+  },
+  {
+    id: 'br_13',
+    razaoSocial: 'FERTILIZANTES DO SUL S.A.',
+    nomeFantasia: 'FertilSul',
+    cnpj: '01.234.567/0001-88',
+    ie: '123.000.456.789',
+    endereco: {
+      logradouro: 'BR-116, km 50',
+      bairro: 'Distrito Químico',
+      cidade: 'Canoas',
+      uf: 'RS',
+      cep: '92000-000'
+    },
+    radar: 'ILIMITADA',
+    responsavel: 'Pedro Martins',
+    cpfResponsavel: '333.777.666-55',
+    atividade: 'Importação e fabricação de fertilizantes',
+    bancos: ['Banco Sicredi'],
+    tipo: 'Importadora',
+    ncmsPrincipais: ['3105.20.00']
+  },
+  {
+    id: 'br_14',
+    razaoSocial: 'MÁQUINAS AGRÍCOLAS BRASIL LTDA',
+    nomeFantasia: 'AgroMáquinas',
+    cnpj: '88.777.666/0001-55',
+    ie: '345.678.901.234',
+    endereco: {
+      logradouro: 'Av. do Trator, 1000',
+      bairro: 'Polo Industrial',
+      cidade: 'Ribeirão Preto',
+      uf: 'SP',
+      cep: '14000-000'
+    },
+    radar: 'ILIMITADA',
+    responsavel: 'Fernando Costa',
+    cpfResponsavel: '444.666.555-44',
+    atividade: 'Importação e fabricação de tratores e escavadeiras',
+    bancos: ['Banco Itaú BBA S.A.'],
+    tipo: 'Mista',
+    ncmsPrincipais: ['8429.52.19']
+  },
+  {
+    id: 'br_15',
+    razaoSocial: 'VINÍCOLA SUL BRASIL LTDA',
+    nomeFantasia: 'Vinhos do Sul',
+    cnpj: '55.444.333/0001-22',
+    ie: '567.890.123.456',
+    endereco: {
+      logradouro: 'Vale dos Vinhedos, s/n',
+      bairro: 'Zona Rural',
+      cidade: 'Bento Gonçalves',
+      uf: 'RS',
+      cep: '95700-000'
+    },
+    radar: 'LIMITADA',
+    responsavel: 'Giovanni Rossi',
+    cpfResponsavel: '555.555.444-33',
+    atividade: 'Produção e exportação de vinhos',
+    bancos: ['Banco do Brasil S.A.'],
+    tipo: 'Exportadora',
+    ncmsPrincipais: ['2204.21.00']
+  }
+];
+
+export const empresasEstrangeiras = [
+  {
+    id: 'ext_01',
+    nome: 'Golden Dragon Trading Co., Ltd.',
+    pais: 'CN',
+    cidade: 'Guangzhou',
+    endereco: '150 Tianhe Road, Tianhe District, Guangzhou, 510620',
+    vat: 'CN91440106XXXXXXXXX',
+    telefone: '+86 20 8123 4567',
+    email: 'sales@goldendragon.cn',
+    tipo: 'Fornecedor',
+    produtosPrincipais: ['Eletrônicos', 'Máquinas', 'Semicondutores']
+  },
+  {
+    id: 'ext_02',
+    nome: 'EuroTrade GmbH',
+    pais: 'DE',
+    cidade: 'Hamburgo',
+    endereco: 'Mönckebergstraße 10, 20095 Hamburg, Germany',
+    vat: 'DE123456789',
+    telefone: '+49 40 1234 5678',
+    email: 'procurement@eurotrade.de',
+    tipo: 'Comprador',
+    produtosPrincipais: ['Café', 'Sucos', 'Grãos']
+  },
+  {
+    id: 'ext_03',
+    nome: 'Pacific Rim Importers Inc.',
+    pais: 'US',
+    cidade: 'Los Angeles',
+    endereco: '1000 Wilshire Blvd, Los Angeles, CA 90017',
+    vat: 'US12-3456789',
+    telefone: '+1 213-555-0100',
+    email: 'purchasing@pacificrim.com',
+    tipo: 'Comprador',
+    produtosPrincipais: ['Café', 'Carnes', 'Vestuário']
+  },
+  {
+    id: 'ext_04',
+    nome: 'Nippon Steel & Resources',
+    pais: 'JP',
+    cidade: 'Tóquio',
+    endereco: '2-1-1 Marunouchi, Chiyoda City, Tokyo 100-0005',
+    vat: 'JP1010001XXXXXX',
+    telefone: '+81 3-5555-4444',
+    email: 'import@nipponresources.co.jp',
+    tipo: 'Comprador',
+    produtosPrincipais: ['Minério de Ferro', 'Aço', 'Cobre']
+  },
+  {
+    id: 'ext_05',
+    nome: 'Bavaria Motors AG',
+    pais: 'DE',
+    cidade: 'Munique',
+    endereco: 'Petuelring 130, 80809 München, Germany',
+    vat: 'DE987654321',
+    telefone: '+49 89 123 456',
+    email: 'export@bavariamotors.de',
+    tipo: 'Fornecedor',
+    produtosPrincipais: ['Veículos', 'Autopeças']
+  },
+  {
+    id: 'ext_06',
+    nome: 'Shanghai Electronics Manufacturing',
+    pais: 'CN',
+    cidade: 'Xangai',
+    endereco: '200 Century Avenue, Pudong, Shanghai, 200120',
+    vat: 'CN91310000XXXXXXXX',
+    telefone: '+86 21 5555 8888',
+    email: 'export@shanghaielec.cn',
+    tipo: 'Fornecedor',
+    produtosPrincipais: ['Celulares', 'Componentes Eletrônicos']
+  },
+  {
+    id: 'ext_07',
+    nome: 'Mumbai AgriCorp Private Ltd.',
+    pais: 'IN',
+    cidade: 'Mumbai',
+    endereco: 'Bandra Kurla Complex, Bandra East, Mumbai 400051',
+    vat: '27AADCB2230M1Z2',
+    telefone: '+91 22 2653 1234',
+    email: 'trade@mumbaiagricorp.in',
+    tipo: 'Mista',
+    produtosPrincipais: ['Grãos', 'Óleo de Soja', 'Fármacos']
+  },
+  {
+    id: 'ext_08',
+    nome: 'Swiss Pharma Solutions SA',
+    pais: 'CH',
+    cidade: 'Basileia',
+    endereco: 'Grenzacherstrasse 124, 4058 Basel, Switzerland',
+    vat: 'CHE-123.456.789 TVA',
+    telefone: '+41 61 111 2222',
+    email: 'latam.sales@swisspharma.com',
+    tipo: 'Fornecedor',
+    produtosPrincipais: ['Medicamentos', 'Insumos Farmacêuticos']
+  },
+  {
+    id: 'ext_09',
+    nome: 'Dubai Emirates Trading',
+    pais: 'AE',
+    cidade: 'Dubai',
+    endereco: 'Sheikh Zayed Road, Jumeirah Lakes Towers, Dubai',
+    vat: '100412345600003',
+    telefone: '+971 4 391 1234',
+    email: 'imports@dubaitrading.ae',
+    tipo: 'Comprador',
+    produtosPrincipais: ['Carnes Bovinas', 'Frango Halal', 'Açúcar']
+  },
+  {
+    id: 'ext_10',
+    nome: 'Bordeaux Vins et Spiriteux',
+    pais: 'FR',
+    cidade: 'Bordeaux',
+    endereco: '10 Place de la Bourse, 33000 Bordeaux, France',
+    vat: 'FR12345678901',
+    telefone: '+33 5 56 12 34 56',
+    email: 'export@bordeauxvins.fr',
+    tipo: 'Fornecedor',
+    produtosPrincipais: ['Vinhos', 'Bebidas Destiladas']
+  },
+  {
+    id: 'ext_11',
+    nome: 'Texas PetroChemicals LLP',
+    pais: 'US',
+    cidade: 'Houston',
+    endereco: '1100 Louisiana St, Houston, TX 77002',
+    vat: 'US74-1234567',
+    telefone: '+1 713-555-5678',
+    email: 'sales@texaspetro.com',
+    tipo: 'Fornecedor',
+    produtosPrincipais: ['Derivados de Petróleo', 'Produtos Químicos']
+  },
+  {
+    id: 'ext_12',
+    nome: 'London Coffee Exchange Buyers',
+    pais: 'GB',
+    cidade: 'Londres',
+    endereco: '10 Mincing Ln., London EC3R 7DP',
+    vat: 'GB123456789',
+    telefone: '+44 20 7123 4567',
+    email: 'purchasing@londoncoffee.co.uk',
+    tipo: 'Comprador',
+    produtosPrincipais: ['Café em Grãos']
+  },
+  {
+    id: 'ext_13',
+    nome: 'Buenos Aires Alimentos S.A.',
+    pais: 'AR',
+    cidade: 'Buenos Aires',
+    endereco: 'Av. Corrientes 1000, C1043AAW, CABA',
+    vat: 'CUIT 30-12345678-9',
+    telefone: '+54 11 4123 4567',
+    email: 'compras@baalimentos.com.ar',
+    tipo: 'Comprador',
+    produtosPrincipais: ['Cacau', 'Café', 'Autopeças']
+  },
+  {
+    id: 'ext_14',
+    nome: 'Taiwan Semiconductor Supply',
+    pais: 'TW',
+    cidade: 'Hsinchu',
+    endereco: 'Li-Hsin Rd, East District, Hsinchu City, Taiwan 300',
+    vat: 'TW12345678',
+    telefone: '+886 3 555 1234',
+    email: 'sales@taiwansemi.tw',
+    tipo: 'Fornecedor',
+    produtosPrincipais: ['Circuitos Integrados', 'Semicondutores']
+  },
+  {
+    id: 'ext_15',
+    nome: 'Russo-Baltic Timber Group',
+    pais: 'RU',
+    cidade: 'São Petersburgo',
+    endereco: 'Nevsky Avenue 100, St Petersburg, 191025',
+    vat: 'RU1234567890',
+    telefone: '+7 812 123-45-67',
+    email: 'import@russobaltic.ru',
+    tipo: 'Comprador',
+    produtosPrincipais: ['Madeira', 'Celulose', 'Carnes']
+  },
+  {
+    id: 'ext_16',
+    nome: 'Global Fertilizer Co.',
+    pais: 'CA',
+    cidade: 'Calgary',
+    endereco: '1000 8th Ave SW, Calgary, AB T2P 1J3',
+    vat: 'CA123456789RT0001',
+    telefone: '+1 403-555-1234',
+    email: 'export@globalfertilizer.ca',
+    tipo: 'Fornecedor',
+    produtosPrincipais: ['Fertilizantes Químicos']
+  },
+  {
+    id: 'ext_17',
+    nome: 'Heavy Machinery Corp.',
+    pais: 'KR',
+    cidade: 'Seul',
+    endereco: '100 Gukjegeumyung-ro, Yeongdeungpo-gu, Seoul',
+    vat: 'KR123-45-67890',
+    telefone: '+82 2 123 4567',
+    email: 'sales@heavymachinery.kr',
+    tipo: 'Fornecedor',
+    produtosPrincipais: ['Escavadeiras', 'Tratores']
+  },
+  {
+    id: 'ext_18',
+    nome: 'Mediterraneo Vinhos & Azeites',
+    pais: 'PT',
+    cidade: 'Porto',
+    endereco: 'Rua do Ouro, 200, 4150-553 Porto, Portugal',
+    vat: 'PT501234567',
+    telefone: '+351 22 123 4567',
+    email: 'compras@mediterraneo.pt',
+    tipo: 'Comprador',
+    produtosPrincipais: ['Azeite', 'Vinhos']
+  },
+  {
+    id: 'ext_19',
+    nome: 'Textile Supply Solutions',
+    pais: 'VN',
+    cidade: 'Ho Chi Minh',
+    endereco: '100 Nguyen Thi Minh Khai, District 3, HCMC',
+    vat: 'VN0301234567',
+    telefone: '+84 28 1234 5678',
+    email: 'import@textilesupply.vn',
+    tipo: 'Mista',
+    produtosPrincipais: ['Algodão', 'Tecidos Sintéticos']
+  },
+  {
+    id: 'ext_20',
+    nome: 'Cosmetics International',
+    pais: 'FR',
+    cidade: 'Paris',
+    endereco: '50 Avenue des Champs-Élysées, 75008 Paris',
+    vat: 'FR98765432100',
+    telefone: '+33 1 23 45 67 89',
+    email: 'purchasing@cosmeticsint.fr',
+    tipo: 'Fornecedor',
+    produtosPrincipais: ['Cosméticos', 'Perfumes']
+  }
+];
