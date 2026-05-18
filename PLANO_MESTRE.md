@@ -226,6 +226,8 @@ Validacao desta sessao:
 - `npm run checklist:final` OK: 8/8.
 - `npm run package:demo` OK: pasta portatil recriada com 45 arquivos.
 - ZIP `release/simulador-comex-demo.zip` recriado com sucesso, cerca de 616 KB.
+- Smoke visual automatizado em Chrome headless OK para Logistica desktop 1366px e mobile 390px: zero overflow horizontal, zero termos internos detectados, screenshots em `artifacts/logistica-visual-2026-05-18`.
+- Fluxo UI validado: abriu Logistica pela sidebar, gerou BL, abriu modal de documento e o botao `Exportar PDF` criou download blob `bill-of-lading-maeu000001001.pdf`.
 
 ### 2026-05-16 - Fechamento da timeline e saneamento do plano
 
