@@ -1,4 +1,5 @@
 import { getAulaZeroPracticeStatus } from './aulaZeroCourse';
+import { readJsonStorage, STORAGE_EVENTS, STORAGE_KEYS, writeJsonStorage } from '../constants/storage';
 
 export const AULA_ZERO_STEPS = [
   'O que é comércio exterior: importar, exportar e por que as empresas fazem isso.',
@@ -95,6 +96,16 @@ export function normalizeProgress(parsed = {}) {
     aulaZeroReflexao: typeof source.aulaZeroReflexao === 'string' ? source.aulaZeroReflexao : '',
     lessonPractices: isPlainObject(source.lessonPractices) ? source.lessonPractices : {},
   };
+}
+
+export function loadTrainingProgress() {
+  return normalizeProgress(readJsonStorage(STORAGE_KEYS.TREINAMENTO_GUIADO, null));
+}
+
+export function saveTrainingProgress(progress) {
+  const next = normalizeProgress(progress);
+  writeJsonStorage(STORAGE_KEYS.TREINAMENTO_GUIADO, next, STORAGE_EVENTS.TRAINING_PROGRESS);
+  return next;
 }
 
 export function getAulaZeroStatus(progressInput = {}) {

@@ -1,12 +1,34 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AULA_ZERO_CHECKLIST,
   AULA_ZERO_MIN_REFLEXAO_CHARS,
   AULA_ZERO_QUIZ,
   getAulaZeroStatus,
+  loadTrainingProgress,
   normalizeProgress,
+  saveTrainingProgress,
 } from './trainingProgress';
 import { AULA_ZERO_LAB_TASKS } from './aulaZeroCourse';
+import { STORAGE_EVENTS, STORAGE_KEYS } from '../constants/storage';
+
+function createMemoryStorage() {
+  const store = new Map();
+
+  return {
+    getItem(key) {
+      return store.has(key) ? store.get(key) : null;
+    },
+    setItem(key, value) {
+      store.set(key, String(value));
+    },
+    removeItem(key) {
+      store.delete(key);
+    },
+    clear() {
+      store.clear();
+    },
+  };
+}
 
 function fullChecklist() {
   return Object.fromEntries(AULA_ZERO_CHECKLIST.map(item => [item.id, true]));
@@ -29,6 +51,26 @@ function fullPractice() {
     primeiroLaboratorio: Object.fromEntries(AULA_ZERO_LAB_TASKS.map(task => [task.id, true])),
   };
 }
+
+beforeEach(() => {
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: createMemoryStorage(),
+    configurable: true,
+  });
+  Object.defineProperty(globalThis, 'window', {
+    value: { dispatchEvent: vi.fn() },
+    configurable: true,
+  });
+  Object.defineProperty(globalThis, 'CustomEvent', {
+    value: class CustomEvent {
+      constructor(type, options) {
+        this.type = type;
+        this.detail = options?.detail;
+      }
+    },
+    configurable: true,
+  });
+});
 
 describe('trainingProgress', () => {
   it('normalizes empty storage into a safe first-run progress object', () => {
@@ -109,5 +151,27 @@ describe('trainingProgress', () => {
     expect(status.required).toBe(false);
     expect(status.done).toBe(false);
     expect(status.canComplete).toBe(false);
+  });
+
+  it('loads and saves normalized training progress through the shared storage key', () => {
+    const saved = saveTrainingProgress({
+      profile: 'iniciante',
+      gateMode: 'sequencial',
+      completed: { 'imp-01': true },
+      aulaZeroQuiz: [],
+    });
+
+    expect(saved).toEqual(expect.objectContaining({
+      profile: 'iniciante',
+      gateMode: 'sequencial',
+      completed: { 'imp-01': true },
+      aulaZeroQuiz: {},
+    }));
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.TREINAMENTO_GUIADO))).toEqual(saved);
+    expect(loadTrainingProgress()).toEqual(saved);
+    expect(window.dispatchEvent).toHaveBeenCalledWith(expect.objectContaining({
+      type: STORAGE_EVENTS.TRAINING_PROGRESS,
+      detail: saved,
+    }));
   });
 });

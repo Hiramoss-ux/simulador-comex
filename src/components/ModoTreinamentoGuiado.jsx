@@ -23,7 +23,7 @@ import {
 } from '../services/guidedLessonCourse';
 import LessonCoursePanel from './training/LessonCoursePanel';
 import { exportSimplePdf } from '../utils/pdfExport';
-import { readJsonStorage, STORAGE_EVENTS, STORAGE_KEYS, writeJsonStorage } from '../constants/storage';
+import useTrainingProgress from '../hooks/useTrainingProgress';
 
 const STATUS_LABELS = {
   'nao-iniciada': 'Não iniciada',
@@ -65,14 +65,6 @@ function getLessonStatus(aula, avaliacoes, completedLegacy) {
     return aula.rubrica ? 'em-pratica' : 'aprovada-legado';
   }
   return 'nao-iniciada';
-}
-
-function loadProgress() {
-  return normalizeProgress(readJsonStorage(STORAGE_KEYS.TREINAMENTO_GUIADO, null));
-}
-
-function saveProgress(next) {
-  writeJsonStorage(STORAGE_KEYS.TREINAMENTO_GUIADO, next, STORAGE_EVENTS.TRAINING_PROGRESS);
 }
 
 function flattenLessons() {
@@ -435,7 +427,7 @@ function EvaluationResult({ attempt, status }) {
 }
 
 export default function ModoTreinamentoGuiado({ navigateTo, activeOperation }) {
-  const [progress, setProgress] = useState(loadProgress);
+  const { progress, setProgress } = useTrainingProgress();
   const [avaliacoes, setAvaliacoes] = useState(() => listAvaliacoes());
   const [operacoes, setOperacoes] = useState(() => listOperacoes());
   const [operacaoAtiva, setOperacaoAtiva] = useState(() => activeOperation || getOperacaoAtiva());
@@ -510,7 +502,6 @@ export default function ModoTreinamentoGuiado({ navigateTo, activeOperation }) {
       next.gateMode = 'livre';
     }
     setProgress(next);
-    saveProgress(next);
     const nextProfile = PERFIS_DIAGNOSTICO.find(item => item.id === profileId);
     const firstLesson = lessons.find(aula => aula.stageId === nextProfile?.startStage);
     if (firstLesson) setSelectedLessonId(firstLesson.id);
@@ -531,7 +522,6 @@ export default function ModoTreinamentoGuiado({ navigateTo, activeOperation }) {
     };
     setErroAulaZero('');
     setProgress(next);
-    saveProgress(next);
 
     const firstLesson = lessons.find(aula => aula.stageId === beginnerProfile?.startStage);
     if (firstLesson) {
@@ -549,7 +539,6 @@ export default function ModoTreinamentoGuiado({ navigateTo, activeOperation }) {
     };
     setErroAulaZero('');
     setProgress(next);
-    saveProgress(next);
   };
 
   const updateAulaZeroQuiz = (questionId, optionId) => {
@@ -562,14 +551,12 @@ export default function ModoTreinamentoGuiado({ navigateTo, activeOperation }) {
     };
     setErroAulaZero('');
     setProgress(next);
-    saveProgress(next);
   };
 
   const updateAulaZeroReflexao = (value) => {
     const next = { ...progress, aulaZeroReflexao: value };
     setErroAulaZero('');
     setProgress(next);
-    saveProgress(next);
   };
 
   const updateAulaZeroPractice = (field, value) => {
@@ -582,7 +569,6 @@ export default function ModoTreinamentoGuiado({ navigateTo, activeOperation }) {
     };
     setErroAulaZero('');
     setProgress(next);
-    saveProgress(next);
   };
 
   const updateAulaZeroLabTask = (taskId) => {
@@ -611,7 +597,6 @@ export default function ModoTreinamentoGuiado({ navigateTo, activeOperation }) {
       },
     };
     setProgress(next);
-    saveProgress(next);
   };
 
   const updateSelectedLessonChecklistTask = (practiceId, taskId) => {
@@ -633,7 +618,6 @@ export default function ModoTreinamentoGuiado({ navigateTo, activeOperation }) {
     const nextMode = gateMode === 'sequencial' ? 'sequencial' : 'livre';
     const next = { ...progress, gateMode: nextMode };
     setProgress(next);
-    saveProgress(next);
 
     const currentGate = selectedLesson
       ? getLessonGateInfo(selectedLesson.id, lessons, avaliacoes, next.completed, nextMode)
@@ -661,13 +645,11 @@ export default function ModoTreinamentoGuiado({ navigateTo, activeOperation }) {
       delete next.completed[lessonId];
     }
     setProgress(next);
-    saveProgress(next);
   };
 
   const resetProgress = () => {
     const next = normalizeProgress({ profile: progress.profile || '', gateMode: progress.gateMode || 'livre' });
     setProgress(next);
-    saveProgress(next);
     setSelectedLessonId(lessons[0]?.id);
   };
 

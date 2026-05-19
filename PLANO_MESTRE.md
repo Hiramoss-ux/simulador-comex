@@ -298,6 +298,23 @@ Validacao:
 - `npm run smoke:local` OK: raiz React e assets essenciais HTTP 200.
 - `npm run checklist:final` OK: 8/8 validacoes finais.
 
+### 2026-05-19 - Extracao do progresso do treinamento guiado
+
+Concluido nesta sessao:
+
+- `src/hooks/useTrainingProgress.js` criado para concentrar estado e persistencia do progresso da trilha guiada fora do componente principal.
+- `src/services/trainingProgress.js` passou a exportar `loadTrainingProgress()` e `saveTrainingProgress()`, usando a chave centralizada `STORAGE_KEYS.TREINAMENTO_GUIADO` e o evento `STORAGE_EVENTS.TRAINING_PROGRESS`.
+- `src/components/ModoTreinamentoGuiado.jsx` deixou de conhecer diretamente `localStorage` para progresso, reduzindo acoplamento e preparando a futura extracao de mais logica da tela.
+- `src/services/trainingProgress.test.js` ganhou cobertura para carga/salvamento normalizado do progresso e emissao do evento de atualizacao.
+
+Validacao:
+
+- `npm test` OK: 21 arquivos, 133 testes passando.
+- `npm run build` OK: 1609 modulos transformados.
+- `npm run doctor` OK: 43/43 checagens obrigatorias.
+- `npm run smoke:local` OK: raiz React e assets essenciais HTTP 200.
+- `npm run checklist:final` OK: 8/8 validacoes finais.
+
 ### 2026-05-18 - Curadoria de alto nivel e melhorias de arquitetura
 
 Concluido nesta sessao:
