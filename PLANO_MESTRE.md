@@ -96,12 +96,22 @@ Esta fase NAO e prioridade imediata. Registrar aqui apenas para nao perder a est
 - App funciona em modo `offline/local` com regras, cenarios, rubricas e playbooks deterministicos.
 - Usuarios pagantes podem usar IA na nuvem para avaliacao, tutor, revisao de documentos e roleplay.
 - Backend futuro controla login, plano, limites mensais e chamadas de IA.
-- Possivel configuracao futura: `AI_PROVIDER=offline | local | cloud`.
+- Possivel configuracao futura: `AI_PROVIDER=offline | local | qwen | kimi | gemini | openai`.
+- Criar um `AI Provider Router` no backend, responsavel por escolher modelo conforme tarefa, custo, qualidade esperada, risco de dados e plano comercial.
+- Tarefas simples e baratas: usar Qwen Flash/Plus ou modelo equivalente de baixo custo.
+- Feedback de exercicios, rubricas e revisao textual: usar Qwen Plus, Kimi K2.5 ou Kimi K2.6 conforme custo/qualidade.
+- Analise longa de documentos e contexto grande: priorizar Kimi/Qwen long-context, com cache de contexto quando disponivel.
+- Tarefas premium, juridicamente sensiveis ou de maior risco: reservar Gemini/OpenAI/modelo premium ou avaliacao humana, conforme plano.
+- Modelos abertos como Gemma/Qwen local podem ser usados em ambientes proprios, demos privadas, instalacoes locais ou servidores GPU dedicados quando o custo por token justificar.
+- Evitar enviar dados reais de clientes para provedores externos sem base legal, termos claros, configuracao de privacidade e avaliacao de transferencia internacional de dados.
+- Para treinamento com dados simulados, APIs chinesas como Qwen/Kimi podem reduzir custo de IA de forma relevante.
 - Planos comerciais devem limitar uso de IA para controlar custo.
 - Exemplos de limites:
   - Plano basico: quantidade pequena de avaliacoes IA por mes.
   - Plano profissional: mais avaliacoes, tutor e roleplays.
   - Plano empresa: usuarios/equipes, relatorios e limites maiores.
+- Implementar orcamento por usuario/organizacao: limite mensal de tokens, limite diario de chamadas, alerta de consumo e fallback automatico para modo offline quando o limite acabar.
+- Nunca expor API keys no frontend; todas as chamadas de IA comercial devem passar pelo backend com rate limit, auditoria e mascaramento de dados quando possivel.
 
 ### Robustez sem IA
 
