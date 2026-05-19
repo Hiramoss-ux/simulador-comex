@@ -7,11 +7,38 @@ import { OLLAMA_URL, AI_MODEL, AI_MODEL_FALLBACKS, PERSONAS } from '../data/aiPr
 import { buildFiscalFindings } from '../utils/fiscalAnalysis';
 
 let cachedModel = null;
+let proxyAvailable = null;
+
+const LOCAL_OLLAMA_TAGS_URL = 'http://localhost:11434/api/tags';
+const PROXY_OLLAMA_TAGS_URL = '/api/ollama/tags';
+const PROXY_OLLAMA_CHAT_URL = '/api/ollama/chat';
+
+function isLocalBrowser() {
+  if (typeof window === 'undefined') return true;
+  return ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+}
+
+async function fetchOllama(url, options = {}) {
+  if (!isLocalBrowser() && proxyAvailable !== false) {
+    try {
+      const proxyUrl = url === OLLAMA_URL ? PROXY_OLLAMA_CHAT_URL : PROXY_OLLAMA_TAGS_URL;
+      const response = await fetch(proxyUrl, options);
+      if (response.ok || response.status !== 404) {
+        proxyAvailable = true;
+        return response;
+      }
+    } catch {
+      proxyAvailable = false;
+    }
+  }
+
+  return fetch(url, options);
+}
 
 // Verificar se o Ollama está rodando
 export async function checkOllamaStatus() {
   try {
-    const res = await fetch('http://localhost:11434/api/tags', { signal: AbortSignal.timeout(10000) });
+    const res = await fetchOllama(LOCAL_OLLAMA_TAGS_URL, { signal: AbortSignal.timeout(10000) });
     if (!res.ok) return { online: false, models: [] };
     const data = await res.json();
     return {
@@ -68,6 +95,7 @@ export async function chatWithAI(personaKey, messages, operationContext = '') {
       ...messages,
     ],
     stream: false,
+    keep_alive: '24h',
     options: {
       temperature: 0.7,
       num_predict: 2048,
@@ -75,7 +103,7 @@ export async function chatWithAI(personaKey, messages, operationContext = '') {
   };
 
   try {
-    const res = await fetch(OLLAMA_URL, {
+    const res = await fetchOllama(OLLAMA_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

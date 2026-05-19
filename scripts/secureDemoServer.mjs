@@ -11,6 +11,10 @@ const distDir = path.join(root, 'dist');
 const distIndex = path.join(distDir, 'index.html');
 const sessionCookie = 'simulador_demo_session';
 const maxBodyBytes = 8 * 1024;
+const maxProxyBodyBytes = 256 * 1024;
+const maxProxyResponseBytes = 2 * 1024 * 1024;
+const ollamaHost = '127.0.0.1';
+const ollamaPort = 11434;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -123,6 +127,13 @@ function send(response, status, body, headers = {}) {
   response.end(body);
 }
 
+function sendJson(response, status, payload) {
+  send(response, status, JSON.stringify(payload), {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  });
+}
+
 function redirect(response, location) {
   response.writeHead(302, baseHeaders({ Location: location, 'Cache-Control': 'no-store' }));
   response.end();
@@ -199,19 +210,88 @@ function sendFile(response, filePath) {
   });
 }
 
-async function readBody(request) {
+async function readBody(request, limit = maxBodyBytes) {
   return new Promise((resolve, reject) => {
     let body = '';
     request.setEncoding('utf8');
     request.on('data', chunk => {
       body += chunk;
-      if (body.length > maxBodyBytes) {
+      if (body.length > limit) {
         reject(new Error('Corpo da requisicao muito grande.'));
         request.destroy();
       }
     });
     request.on('end', () => resolve(body));
     request.on('error', reject);
+  });
+}
+
+async function proxyOllamaRequest(request, response, { method, path: proxyPath }) {
+  if (request.method !== method) {
+    sendJson(response, 405, { error: 'METHOD_NOT_ALLOWED' });
+    return;
+  }
+
+  let requestBody = '';
+  try {
+    if (method === 'POST') {
+      requestBody = await readBody(request, maxProxyBodyBytes);
+    }
+  } catch {
+    sendJson(response, 413, { error: 'REQUEST_TOO_LARGE' });
+    return;
+  }
+
+  await new Promise(resolve => {
+    const headers = {
+      Accept: 'application/json',
+    };
+
+    if (method === 'POST') {
+      headers['Content-Type'] = 'application/json';
+      headers['Content-Length'] = Buffer.byteLength(requestBody);
+    }
+
+    const proxyRequest = http.request({
+      host: ollamaHost,
+      port: ollamaPort,
+      path: proxyPath,
+      method,
+      headers,
+      timeout: 125_000,
+    }, proxyResponse => {
+      let responseBody = '';
+      proxyResponse.setEncoding('utf8');
+      proxyResponse.on('data', chunk => {
+        responseBody += chunk;
+        if (responseBody.length > maxProxyResponseBytes) {
+          proxyRequest.destroy(new Error('Ollama response too large.'));
+        }
+      });
+      proxyResponse.on('end', () => {
+        send(response, proxyResponse.statusCode || 502, responseBody, {
+          'Content-Type': proxyResponse.headers['content-type'] || 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        resolve();
+      });
+    });
+
+    proxyRequest.on('timeout', () => {
+      proxyRequest.destroy(new Error('Ollama timeout.'));
+    });
+
+    proxyRequest.on('error', () => {
+      if (!response.headersSent) {
+        sendJson(response, 503, { error: 'OLLAMA_UNAVAILABLE' });
+      } else {
+        response.end();
+      }
+      resolve();
+    });
+
+    if (requestBody) proxyRequest.write(requestBody);
+    proxyRequest.end();
   });
 }
 
@@ -311,6 +391,19 @@ async function main() {
       } catch {
         send(response, 400, 'Requisicao invalida.');
       }
+      return;
+    }
+
+    if (requestUrl.pathname === '/api/ollama/tags' || requestUrl.pathname === '/api/ollama/chat') {
+      if (!isAuthenticated(request)) {
+        sendJson(response, 401, { error: 'UNAUTHORIZED' });
+        return;
+      }
+
+      await proxyOllamaRequest(request, response, {
+        method: requestUrl.pathname === '/api/ollama/tags' ? 'GET' : 'POST',
+        path: requestUrl.pathname === '/api/ollama/tags' ? '/api/tags' : '/api/chat',
+      });
       return;
     }
 
