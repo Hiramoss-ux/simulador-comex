@@ -9,10 +9,16 @@ import {
 // Dashboard fica eager - é a tela inicial e precisa pintar imediatamente.
 import Dashboard from './components/Dashboard';
 
-// AIChat e OperationSwitcher são chrome global (renderizam em todas as telas).
-import AIChat from './components/AIChat';
+// OperationSwitcher e NextStepCoach são chrome global (renderizam em todas as telas).
 import NextStepCoach from './components/NextStepCoach';
 import OperationSwitcher from './components/OperationSwitcher';
+import ErrorBoundary from './components/ErrorBoundary';
+import CommandPalette from './components/CommandPalette';
+import ToastManager from './components/ToastManager';
+import { generateNotifications } from './services/notificationService';
+
+// AIChat é lazy — maioria dos usuários não abre o chat na primeira interação.
+const AIChat = lazy(() => import('./components/AIChat'));
 
 // Demais módulos: lazy. Cada um vira um chunk próprio sob demanda.
 const DUEModule           = lazy(() => import('./components/DUEModule'));
@@ -51,6 +57,7 @@ const DossiesOperacionaisModule = lazy(() => import('./components/DossiesOperaci
 import { useOperation } from './context/OperationContext';
 import { buildOperationContext } from './services/aiService';
 import { MENU_STRUCTURE, MODULE_DEFINITIONS } from './navigation/appNavigation';
+import { auditOperation } from './services/operationAuditService';
 
 // Fallback exibido enquanto o chunk do módulo carrega.
 function ModuleFallback() {
@@ -155,6 +162,8 @@ export default function App() {
   const [activeModule, setActiveModule] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(() => !isMobileViewport());
   const mainContentRef = useRef(null);
+  const userMenuRef = useRef(null);
+  const notifMenuRef = useRef(null);
   const [expandedGroups, setExpandedGroups] = useState({
     aprender: true,
     simular: true,
@@ -164,6 +173,20 @@ export default function App() {
   });
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+
+  // Close dropdowns on click-outside
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (showUserMenu && userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setShowUserMenu(false);
+      }
+      if (showNotifications && notifMenuRef.current && !notifMenuRef.current.contains(e.target)) {
+        setShowNotifications(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showUserMenu, showNotifications]);
 
   const {
     activeOperation,
@@ -231,6 +254,17 @@ export default function App() {
     return buildOperationContext(activeOperation, activeModuleLabel);
   }, [activeModuleLabel, activeOperation]);
 
+  const dynamicNotifications = useMemo(() => {
+    return generateNotifications(activeOperation);
+  }, [activeOperation]);
+
+  const notifBadgeCount = dynamicNotifications.filter(n => n.unread).length;
+
+  const operationProgress = useMemo(() => {
+    if (!activeOperation) return 0;
+    return auditOperation(activeOperation).score;
+  }, [activeOperation]);
+
   useEffect(() => {
     mainContentRef.current?.focus({ preventScroll: true });
   }, [activeModule]);
@@ -292,25 +326,57 @@ export default function App() {
 
           <div className="header-right">
             <div className="header-env-badge">TREINAMENTO</div>
+            {activeOperation && (
+              <div className="header-env-badge" style={{ background: 'rgba(255,255,255,0.15)', fontSize: 10 }}>
+                {operationProgress}%
+              </div>
+            )}
 
-            <div className="header-icon-btn-group">
-              <button
-                type="button"
-                className="header-icon-btn"
-                onClick={() => setShowNotifications(prev => !prev)}
-                title="Notificações"
-                aria-label="Abrir notificações"
-                aria-haspopup="true"
-                aria-expanded={showNotifications}
-              >
-                <Bell size={18} />
-                <span className="notif-badge">3</span>
-              </button>
-              <button type="button" className="header-icon-btn" title="Ajuda" aria-label="Abrir ajuda">
-                <HelpCircle size={18} />
-              </button>
+            <div ref={notifMenuRef} style={{ position: 'relative' }}>
+              <div className="header-icon-btn-group">
+                <button
+                  type="button"
+                  className="header-icon-btn"
+                  onClick={() => setShowNotifications(prev => !prev)}
+                  title="Notificações"
+                  aria-label="Abrir notificações"
+                  aria-haspopup="true"
+                  aria-expanded={showNotifications}
+                >
+                  <Bell size={18} />
+                  {notifBadgeCount > 0 && <span className="notif-badge">{notifBadgeCount}</span>}
+                </button>
+                <button type="button" className="header-icon-btn" title="Ajuda" aria-label="Abrir ajuda">
+                  <HelpCircle size={18} />
+                </button>
+              </div>
+
+              {showNotifications && (
+                <div className="notif-dropdown slide-down">
+                  <div className="notif-dropdown-header">Notificações</div>
+                  {dynamicNotifications.map(notif => (
+                    <div
+                      key={notif.id}
+                      className={`notif-item ${notif.unread ? 'unread' : ''}`}
+                      role={notif.module ? 'button' : undefined}
+                      tabIndex={notif.module ? 0 : undefined}
+                      onClick={() => { if (notif.module) { navigateTo(notif.module); setShowNotifications(false); } }}
+                      onKeyDown={e => { if (e.key === 'Enter' && notif.module) { navigateTo(notif.module); setShowNotifications(false); } }}
+                      style={notif.module ? { cursor: 'pointer' } : undefined}
+                    >
+                      {notif.unread && <span className="notif-dot"></span>}
+                      <div>
+                        <strong>{notif.title}</strong>
+                        <p>{notif.message}</p>
+                        <span className="notif-time">{notif.time}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
+            <div ref={userMenuRef} style={{ position: 'relative' }}>
             <button
               type="button"
               className="header-user-area"
@@ -343,37 +409,25 @@ export default function App() {
                 </div>
               </div>
             )}
+            </div>
 
-            {showNotifications && (
-              <div className="notif-dropdown slide-down">
-                <div className="notif-dropdown-header">Notificações</div>
-                <div className="notif-item unread">
-                  <span className="notif-dot"></span>
-                  <div>
-                    <strong>DU-E 25BR0000000456-7</strong>
-                    <p>Pendente de registro — preencha os campos obrigatórios.</p>
-                    <span className="notif-time">há 2 horas</span>
-                  </div>
-                </div>
-                <div className="notif-item unread">
-                  <span className="notif-dot"></span>
-                  <div>
-                    <strong>DUIMP 25/0002456-1</strong>
-                    <p>Exigência fiscal — anexe certificado de origem.</p>
-                    <span className="notif-time">há 5 horas</span>
-                  </div>
-                </div>
-                <div className="notif-item">
-                  <div>
-                    <strong>Aviso do Sistema</strong>
-                    <p>Manutenção programada dia 25/04 das 01h às 03h.</p>
-                    <span className="notif-time">há 1 dia</span>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         </div>
+        {activeOperation && (
+          <div className="header-progress-bar" title={`Operação ${operationProgress}% concluída`}>
+            <div
+              className="header-progress-fill"
+              role="progressbar"
+              aria-valuenow={operationProgress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              style={{
+                width: `${operationProgress}%`,
+                background: operationProgress >= 85 ? '#4ADE80' : operationProgress >= 50 ? '#60A5FA' : '#FBBF24',
+              }}
+            />
+          </div>
+        )}
       </header>
 
       <div className="app-body">
@@ -497,9 +551,11 @@ export default function App() {
               navigateTo={navigateTo}
             />
             <OperationContextBar operation={activeOperation} />
-            <Suspense fallback={<ModuleFallback />}>
-              <ActiveComponent {...sharedModuleProps} />
-            </Suspense>
+            <ErrorBoundary key={activeModule}>
+              <Suspense fallback={<ModuleFallback />}>
+                <ActiveComponent {...sharedModuleProps} />
+              </Suspense>
+            </ErrorBoundary>
           </div>
 
           <footer className="main-footer">
@@ -515,7 +571,11 @@ export default function App() {
         </main>
       </div>
 
-      <AIChat operationContext={aiOperationContext} activeOperation={activeOperation} onNavigate={navigateTo} />
+      <Suspense fallback={null}>
+        <AIChat operationContext={aiOperationContext} activeOperation={activeOperation} onNavigate={navigateTo} />
+      </Suspense>
+      <CommandPalette onNavigate={navigateTo} />
+      <ToastManager />
     </div>
   );
 }

@@ -82,16 +82,18 @@ function isPlainObject(value) {
 }
 
 export function normalizeProgress(parsed = {}) {
+  const source = isPlainObject(parsed) ? parsed : {};
+
   return {
-    completed: isPlainObject(parsed.completed) ? parsed.completed : {},
-    profile: typeof parsed.profile === 'string' ? parsed.profile : '',
-    gateMode: parsed.gateMode === 'sequencial' ? 'sequencial' : 'livre',
-    aulaZeroDone: Boolean(parsed.aulaZeroDone),
-    aulaZeroChecklist: isPlainObject(parsed.aulaZeroChecklist) ? parsed.aulaZeroChecklist : {},
-    aulaZeroQuiz: isPlainObject(parsed.aulaZeroQuiz) ? parsed.aulaZeroQuiz : {},
-    aulaZeroPraticas: isPlainObject(parsed.aulaZeroPraticas) ? parsed.aulaZeroPraticas : {},
-    aulaZeroReflexao: typeof parsed.aulaZeroReflexao === 'string' ? parsed.aulaZeroReflexao : '',
-    lessonPractices: isPlainObject(parsed.lessonPractices) ? parsed.lessonPractices : {},
+    completed: isPlainObject(source.completed) ? source.completed : {},
+    profile: typeof source.profile === 'string' ? source.profile : '',
+    gateMode: source.gateMode === 'sequencial' ? 'sequencial' : 'livre',
+    aulaZeroDone: Boolean(source.aulaZeroDone),
+    aulaZeroChecklist: isPlainObject(source.aulaZeroChecklist) ? source.aulaZeroChecklist : {},
+    aulaZeroQuiz: isPlainObject(source.aulaZeroQuiz) ? source.aulaZeroQuiz : {},
+    aulaZeroPraticas: isPlainObject(source.aulaZeroPraticas) ? source.aulaZeroPraticas : {},
+    aulaZeroReflexao: typeof source.aulaZeroReflexao === 'string' ? source.aulaZeroReflexao : '',
+    lessonPractices: isPlainObject(source.lessonPractices) ? source.lessonPractices : {},
   };
 }
 

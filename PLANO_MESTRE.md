@@ -69,7 +69,9 @@ Regra importante de produto: a restricao ASCII vale somente para este `PLANO_MES
 - Status de personalizacao de cenarios IA: `CenariosModule.jsx` agora tem painel de filtros com tipo (importacao/exportacao), dificuldade, empresa BR, empresa estrangeira, NCM/produto foco e instrucoes livres; prompt contextual dinamico; dados de empresa forcados no JSON de saida.
 - Status de NCM customizada: `NCMConsulta.jsx` tem CRUD completo com localStorage; `useNCMList.js` unifica lista base + customizada; `DUEModule`, `DUIMPModule`, `CustoSimulador`, `CatalogoProdutos` e `Dashboard` usam `getFullNCMList()`.
 - Status de busca NCM: `NCMCombobox.jsx` criado e integrado na DUIMP, DU-E, CustoSimulador e CatalogoProdutos; a escolha de NCM agora busca por codigo/descricao e renderiza resultados limitados, evitando select gigante com 11 mil opcoes nos fluxos principais.
-- Proximo passo recomendado: seguir acabamento funcional/distribuicao e revisao humana rapida das capturas em `artifacts/smoke-visual-2026-05-15`.
+- Status de curadoria 2026-05-18: revisao de alto nivel concluida com nota 4/5; corrigido triple-init do OperationContext; timeout de 2 min na chamada IA; click-outside nos dropdowns; meta tags SEO adicionadas.
+- Status de melhorias 2026-05-18: 12 melhorias implementadas -- ErrorBoundary, AIChat lazy, auto-save DUIMP, .gitattributes, notificacoes dinamicas, Command Palette (Ctrl+K), Toast system, useDebounce hook, progress bar no header, badge dinamico.
+- Proximo passo recomendado: extrair custom hooks `useDuimpState` e `useTrainingProgress` para reduzir God Components; depois separar mockData.js em arquivos menores.
 - Validacao mais recente: demo empacotada validada a partir de `release/simulador-comex-demo`, com HTML React e assets principais HTTP 200; ZIP `release/simulador-comex-demo.zip` gerado com sucesso; smoke visual desktop/mobile anterior com capturas em Dashboard, Modo Treinamento, Cenarios, DUIMP e NF-e; 10 screenshots salvos em `artifacts/smoke-visual-2026-05-15`; manifest final com zero termos internos vazando, zero elementos fora da viewport, `scrollWidth` igual a `clientWidth` no mobile 390px e desktop 1366px, sidebar mobile recolhida por padrao; `npm test` OK com 20 arquivos e 129 testes; `npm run build` OK com 1603 modulos transformados; `npm run doctor` OK com 43/43; `npm run smoke:local` OK; `npm run checklist:final` OK; aviso esperado de chunk grande em `tipi-ncm-data-oJxVu7xR.js`; `PLANO_MESTRE.md` segue ASCII.
 - Concluido em 2026-04-25: Canais DUIMP (4.5), Glossario (5.1), Quiz (5.2), Lazy loading (6.3), Certificado de Origem (2.7).
 - Validacao pendente: nenhuma pendencia bloqueante para uso local; pendente apenas revisao humana final das capturas antes de apresentacao comercial.
@@ -198,6 +200,132 @@ Atualize esta secao ao fim de toda sessao de trabalho. Escreva:
 - o que ficou parcial ou pendente;
 - o proximo passo recomendado;
 - o resultado de validacao (`build`, `dev`, testes manuais).
+
+### 2026-05-18 - Prints do app, Aula 0 e correcao de primeira execucao
+
+Concluido nesta sessao:
+
+- Gerado pacote de screenshots em `prints-linkedin/` para uso em LinkedIn/apresentacao do simulador.
+- Prints validados visualmente: dashboard, Aula 0, texto/apostila, praticas da Aula 0, DUIMP missao completa, exemplos/checklist, exigencia fiscal, canal vermelho e simulador de custos calculado.
+- Durante a captura, encontrado bug critico no primeiro acesso ao Modo Treinamento Guiado: sem progresso salvo no localStorage, `normalizeProgress(null)` quebrava tentando ler `completed`.
+- Corrigido `src/services/trainingProgress.js` para tratar storage vazio/malformado como objeto seguro de primeira execucao.
+- Adicionado teste de regressao em `src/services/trainingProgress.test.js` cobrindo `normalizeProgress(null)`.
+
+Arquivos principais de print:
+
+- `prints-linkedin/01-dashboard-home.png`
+- `prints-linkedin/02-duimp-missao-completa-aberta.png`
+- `prints-linkedin/03-duimp-missao-exemplos-checklist-aberto.png`
+- `prints-linkedin/04-duimp-exigencia-fiscal-aberta.png`
+- `prints-linkedin/05-duimp-canal-vermelho-aberto.png`
+- `prints-linkedin/06-simulador-custos.png`
+- `prints-linkedin/07-aula-zero-conteudo.png`
+- `prints-linkedin/08-aula-zero-apostila-exercicios.png`
+- `prints-linkedin/09-aula-zero-praticas-feedback.png`
+
+Validacao desta sessao:
+
+- `npm test -- --run` OK: 20 arquivos, 130 testes passando.
+- `npm run build` OK: 1608 modulos transformados.
+- Teste manual via Chrome headless/CDP OK: Modo Treinamento Guiado abriu sem ErrorBoundary depois da correcao.
+
+Proximo passo recomendado:
+
+- Usar os prints para o post do LinkedIn e continuar priorizando importacao/DUIMP, com foco em transformar cada aula importante em conteudo + apostila + pratica + feedback.
+
+### 2026-05-18 - Implementacao de 12 melhorias do plano de sugestoes
+
+Concluido nesta sessao:
+
+- ErrorBoundary: componente class que captura erros de render em modulos lazy e mostra UI amigavel com botoes de retry/reload em vez de tela branca.
+- AIChat lazy-loaded: movido de import eagerly para `React.lazy()`, agora e um chunk separado (~12KB) que so carrega quando o usuario abre o chat.
+- Auto-save de rascunho DUIMP: formulario agora persiste no localStorage com debounce de 800ms via `useDebounce`. Ao reabrir, restaura rascunho. Ao registrar com sucesso, limpa o rascunho.
+- `.gitattributes` criado para normalizar line endings (LF padrao, CRLF apenas para .bat).
+- Notificacoes dinamicas: `notificationService.js` gera notificacoes a partir da operacao ativa (auditoria, qualidade documental, exigencias fiscais) em vez de itens hardcoded.
+- Badge de notificacao dinamico: mostra contagem real de itens unread; some quando nao ha pendencias.
+- Notificacoes clicaveis: cada notificacao navega para o modulo relevante ao clicar.
+- Command Palette: componente `CommandPalette.jsx` com busca fuzzy em 34+ modulos, ativado por Ctrl+K ou /, navegacao por setas e Enter.
+- Toast notifications: sistema `ToastManager.jsx` com API global `showToast(type, message)` sem necessidade de context, suporte a success/error/info com auto-dismiss.
+- Pasta `src/hooks/` criada com `useDebounce.js` como primeiro hook reutilizavel.
+- Progress bar no header: barra fina animada que reflete o score de auditoria da operacao ativa (0-100%), com cores dinamicas (amarelo/azul/verde).
+- Badge de percentual no header: mostra `XX%` ao lado de TREINAMENTO quando ha operacao ativa.
+
+Arquivos criados:
+
+- `src/components/ErrorBoundary.jsx` -- captura erros de render
+- `src/components/CommandPalette.jsx` -- busca rapida de modulos (Ctrl+K)
+- `src/components/ToastManager.jsx` -- toast notifications com API global
+- `src/hooks/useDebounce.js` -- debounce hook reutilizavel
+- `src/services/notificationService.js` -- geracao dinamica de notificacoes
+- `.gitattributes` -- normalizacao de line endings
+
+Arquivos modificados:
+
+- `src/App.jsx` -- integrou ErrorBoundary, CommandPalette, ToastManager, lazy AIChat, notificacoes dinamicas, progress bar
+- `src/components/DUIMPModule.jsx` -- auto-save de rascunho com useDebounce + limpeza no registro
+- `src/index.css` -- estilos de Command Palette, Toast, celebration e progress bar (~230 linhas)
+
+Parcial / ainda pendente:
+
+- Extrair custom hooks `useDuimpState` e `useTrainingProgress` dos God Components -- melhoria de longo prazo
+- Separar `mockData.js` em arquivos menores por dominio -- melhoria incremental
+- Undo stack para acoes na DUIMP -- feature nova
+- Exportar operacao completa como ZIP -- feature nova
+- Modo de comparacao lado a lado entre operacoes -- feature nova
+
+Validacao desta sessao:
+
+- `npm test` OK: 21 arquivos, 132 testes passando.
+- `npm run build` OK: 1608 modulos transformados, AIChat agora em chunk separado (~12KB).
+- `npm run doctor` OK: 43/43 checagens obrigatorias.
+- `npm run smoke:local` OK: preview local, raiz React e 5 assets HTTP 200.
+
+### 2026-05-18 - Ajustes finais de integracao das melhorias UX
+
+Concluido nesta sessao:
+
+- Notificacoes do header estabilizadas: o dropdown agora fica dentro do mesmo `ref` do botao, evitando fechamento prematuro ao clicar em um alerta.
+- Alertas de documentos logisticos agora apontam para o modulo correto (`logistica`) em vez de tentar navegar para chaves internas como `bl`, `awb`, `crt`, `cte`, `certificadoTecnico` ou `packingList`.
+- ErrorBoundary passou a reiniciar ao trocar de modulo, evitando que um erro isolado em uma tela contamine a navegacao seguinte.
+- Rascunho DUIMP normalizado: auto-save e botao de salvar agora usam o mesmo formato `{ formData, step }`, restaurando tambem a etapa em que o usuario parou.
+- `notificationService.test.js` adicionado para cobrir operacao vazia e roteamento de alerta logistico.
+
+Validacao:
+
+- `npm test` OK: 21 arquivos, 132 testes passando.
+- `npm run build` OK: 1608 modulos transformados.
+- `npm run doctor` OK: 43/43 checagens obrigatorias.
+- `npm run smoke:local` OK: raiz React e assets essenciais HTTP 200.
+- `npm run checklist:final` OK: 8/8 validacoes finais.
+
+### 2026-05-18 - Curadoria de alto nivel e melhorias de arquitetura
+
+Concluido nesta sessao:
+
+- Curadoria completa de alto nivel do projeto: 90+ arquivos analisados, 48 componentes, 15 servicos, engine de simulacao, IA e design system avaliados. Nota global 4/5 (projeto solido e maduro).
+- Corrigido triple-init do `OperationContext`: `loadStoredOperations()` era chamado 3 vezes durante a inicializacao, re-parseando localStorage a cada vez. Agora uma unica funcao `computeInitialState()` parseia uma vez e deriva operations, activeOperationId e counter do mesmo snapshot.
+- Timeout na chamada de IA: `aiService.js` agora usa `AbortSignal.timeout(120_000)` no fetch para Ollama, evitando que modelos grandes (27b, 35b) travem a UI indefinidamente sem feedback.
+- Click-outside para dropdowns: adicionados `useRef` e `useEffect` com listener `mousedown` nos menus de usuario e notificacoes do header. Agora clicar fora dos dropdowns fecha-os automaticamente.
+- SEO basico: `index.html` ganhou `<meta name="description">` com descricao do produto e `<meta name="theme-color">` com azul Gov.br (#1351B4).
+- Relatorio de curadoria salvo como artefato com analise de arquitetura, qualidade, performance, testes, UI/UX, seguranca, IA e plano de acao priorizado com 15 recomendacoes.
+
+Parcial / ainda pendente:
+
+- Extrair componentes do `App.jsx` (SidebarNav, HeaderBar, BreadcrumbBar) como refatoracao futura -- nao bloqueante.
+- Converter inline styles do Dashboard para classes CSS -- melhoria incremental.
+- Adicionar testes de componente para DUIMPModule e ModoTreinamentoGuiado -- nao bloqueante mas recomendado.
+- Modularizar `index.css` (2869 linhas) em arquivos por dominio -- melhoria de longo prazo.
+
+Proximo passo recomendado:
+
+- Extrair SidebarNav e HeaderBar do App.jsx para reduzir God Component; depois adicionar testes de componente para os 2 maiores modulos sem cobertura.
+
+Validacao desta sessao:
+
+- `npm test` OK: 20 arquivos, 129 testes.
+- `npm run build` OK: 1603 modulos transformados.
+- `npm run doctor` OK: 43/43 checagens obrigatorias.
+- `npm run smoke:local` OK: preview local, raiz React e 6 assets HTTP 200.
 
 ### 2026-05-18 - Polimento comercial de Cambio e Financeiro
 

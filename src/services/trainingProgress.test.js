@@ -31,6 +31,20 @@ function fullPractice() {
 }
 
 describe('trainingProgress', () => {
+  it('normalizes empty storage into a safe first-run progress object', () => {
+    expect(normalizeProgress(null)).toEqual({
+      completed: {},
+      profile: '',
+      gateMode: 'livre',
+      aulaZeroDone: false,
+      aulaZeroChecklist: {},
+      aulaZeroQuiz: {},
+      aulaZeroPraticas: {},
+      aulaZeroReflexao: '',
+      lessonPractices: {},
+    });
+  });
+
   it('normalizes missing and malformed progress while preserving legacy completion', () => {
     expect(normalizeProgress({
       completed: { 'imp-01': true },

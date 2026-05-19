@@ -79,6 +79,7 @@ export async function chatWithAI(personaKey, messages, operationContext = '') {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(120_000), // 2 min — large models (27b+) may be slow
     });
 
     if (!res.ok) {

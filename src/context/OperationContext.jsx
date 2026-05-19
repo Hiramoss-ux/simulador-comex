@@ -38,23 +38,30 @@ function getInitialCounter(operations) {
   return Math.max(storedCounter, maxSequence + 1, 1);
 }
 
+// Compute all initial values from a single localStorage parse to avoid
+// redundant JSON deserialization on every app boot.
+function computeInitialState() {
+  const operations = loadStoredOperations();
+
+  const storedId = typeof window !== 'undefined'
+    ? readStorage(STORAGE_KEYS.OPERACAO_ATIVA, '')
+    : null;
+
+  const activeOperationId =
+    (storedId && operations.some(op => op.id === storedId))
+      ? storedId
+      : operations[0]?.id ?? null;
+
+  const counter = getInitialCounter(operations);
+
+  return { operations, activeOperationId, counter };
+}
+
 export function OperationProvider({ children }) {
-  const [operations, setOperations] = useState(() => loadStoredOperations());
-  const [activeOperationId, setActiveOperationId] = useState(() => {
-    const initialOperations = loadStoredOperations();
-    const storedId = typeof window !== 'undefined'
-      ? readStorage(STORAGE_KEYS.OPERACAO_ATIVA, '')
-      : null;
-
-    if (storedId && initialOperations.some(operation => operation.id === storedId)) {
-      return storedId;
-    }
-
-    return initialOperations[0]?.id ?? null;
-  });
-  const [operationCounter, setOperationCounter] = useState(() => {
-    return getInitialCounter(loadStoredOperations());
-  });
+  const [initial] = useState(computeInitialState);
+  const [operations, setOperations] = useState(initial.operations);
+  const [activeOperationId, setActiveOperationId] = useState(initial.activeOperationId);
+  const [operationCounter, setOperationCounter] = useState(initial.counter);
 
   useEffect(() => {
     writeJsonStorage(STORAGE_KEYS.OPERACOES, operations);

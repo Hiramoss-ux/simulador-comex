@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { useDebounce } from '../hooks/useDebounce';
 import {
   Plus, FileInput, Search, Eye, X, Trash2,
   CheckCircle2, AlertCircle, ChevronRight, Save, Send,
@@ -329,8 +330,22 @@ export default function DUIMPModule({
   const [filterSituacao, setFilterSituacao] = useState('');
   const [searchText, setSearchText] = useState('');
 
-  const [step, setStep] = useState(1);
-  const [formData, setFormData] = useState(() => getInitialDuimpForm(activeEmpresa, activeEmpresaExterior, activeOperation));
+  const [step, setStep] = useState(() => {
+    const draft = readJsonStorage(duimpDraftStorageKey(activeOperation?.id), null);
+    const draftStep = Number(draft?.step);
+    return Number.isInteger(draftStep) && draftStep >= 1 && draftStep <= 4 ? draftStep : 1;
+  });
+  const [formData, setFormData] = useState(() => {
+    const initialForm = getInitialDuimpForm(activeEmpresa, activeEmpresaExterior, activeOperation);
+    const draft = readJsonStorage(duimpDraftStorageKey(activeOperation?.id), null);
+    if (draft?.formData && typeof draft.formData === 'object') {
+      return { ...initialForm, ...draft.formData };
+    }
+    if (draft && typeof draft === 'object' && Object.keys(draft).length > 0) {
+      return { ...initialForm, ...draft };
+    }
+    return initialForm;
+  });
   const [currentItem, setCurrentItem] = useState({
     ncm: '', descricao: '', quantidade: '', unidade: 'KG',
     pesoLiq: '', pesoBruto: '', valorVMLE: '', valorFrete: '', valorSeguro: '',
@@ -369,6 +384,13 @@ export default function DUIMPModule({
     if (view !== 'new') return;
     setFormData(prev => mergeDuimpPrefill(prev, activeEmpresa, activeEmpresaExterior, activeOperation));
   }, [activeEmpresa, activeEmpresaExterior, activeOperation, view]);
+
+  // Auto-save draft to localStorage with 800ms debounce
+  useDebounce(() => {
+    if (view === 'new' && formData && Object.keys(formData).length > 0) {
+      writeJsonStorage(duimpDraftStorageKey(activeOperation?.id), { formData, step });
+    }
+  }, 800, [formData, step, view, activeOperation?.id]);
 
   const updateField = useCallback((f, v) => {
     setFormData(prev => ({ ...prev, [f]: v }));
@@ -832,6 +854,8 @@ export default function DUIMPModule({
       tributos: Number(totalTributos || 0),
       custoTotal: Number(totalCIF || 0) + Number(totalTributos || 0),
     });
+    // Clear the auto-saved draft on successful registration
+    try { localStorage.removeItem(duimpDraftStorageKey(activeOperation?.id)); } catch {}
     setRegistrationModal(numero);
   };
 
