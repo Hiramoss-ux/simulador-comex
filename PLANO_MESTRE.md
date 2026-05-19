@@ -315,6 +315,21 @@ Validacao:
 - `npm run smoke:local` OK: raiz React e assets essenciais HTTP 200.
 - `npm run checklist:final` OK: 8/8 validacoes finais.
 
+### 2026-05-19 - Encapsulamento do rascunho DUIMP
+
+Concluido nesta sessao:
+
+- `src/services/duimpDraftService.js` criado para carregar, salvar, remover e normalizar rascunhos da DUIMP por operacao.
+- `src/components/DUIMPModule.jsx` deixou de acessar diretamente a chave dinamica do `localStorage` para rascunho, usando `loadDuimpDraft()`, `saveDuimpDraft()` e `removeDuimpDraft()`.
+- Compatibilidade mantida com rascunhos antigos em formato form-only e com rascunhos novos no formato `{ formData, step }`.
+- Normalizacao endurecida para ignorar `formData` invalido em vez de tratar o objeto inteiro como rascunho legado.
+- `src/services/duimpDraftService.test.js` adicionado cobrindo rascunho vazio, formato invalido, legado, carga, salvamento e remocao.
+
+Validacao:
+
+- `npm test -- src/services/duimpDraftService.test.js` OK: 3 testes passando.
+- `npm test -- src/services/notificationService.test.js src/services/trainingProgress.test.js` OK: 8 testes passando.
+
 ### 2026-05-18 - Curadoria de alto nivel e melhorias de arquitetura
 
 Concluido nesta sessao:

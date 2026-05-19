@@ -22,7 +22,8 @@ import DuimpPhysicalInspectionSection from './duimp/DuimpPhysicalInspectionSecti
 import { DuimpTrainingTabSwitcher } from './duimp/DuimpTrainingControls';
 import DuimpWizardHeader from './duimp/DuimpWizardHeader';
 import DuimpWizardSteps from './duimp/DuimpWizardSteps';
-import { readJsonStorage, STORAGE_KEYS, duimpDraftStorageKey, writeJsonStorage } from '../constants/storage';
+import { readJsonStorage, STORAGE_KEYS, writeJsonStorage } from '../constants/storage';
+import { loadDuimpDraft, removeDuimpDraft, saveDuimpDraft } from '../services/duimpDraftService';
 import { exportSimplePdf } from '../utils/pdfExport';
 import {
   DUIMP_DECISION_OPTIONS,
@@ -330,21 +331,10 @@ export default function DUIMPModule({
   const [filterSituacao, setFilterSituacao] = useState('');
   const [searchText, setSearchText] = useState('');
 
-  const [step, setStep] = useState(() => {
-    const draft = readJsonStorage(duimpDraftStorageKey(activeOperation?.id), null);
-    const draftStep = Number(draft?.step);
-    return Number.isInteger(draftStep) && draftStep >= 1 && draftStep <= 4 ? draftStep : 1;
-  });
+  const [step, setStep] = useState(() => loadDuimpDraft(activeOperation?.id).step);
   const [formData, setFormData] = useState(() => {
     const initialForm = getInitialDuimpForm(activeEmpresa, activeEmpresaExterior, activeOperation);
-    const draft = readJsonStorage(duimpDraftStorageKey(activeOperation?.id), null);
-    if (draft?.formData && typeof draft.formData === 'object') {
-      return { ...initialForm, ...draft.formData };
-    }
-    if (draft && typeof draft === 'object' && Object.keys(draft).length > 0) {
-      return { ...initialForm, ...draft };
-    }
-    return initialForm;
+    return loadDuimpDraft(activeOperation?.id, initialForm).formData;
   });
   const [currentItem, setCurrentItem] = useState({
     ncm: '', descricao: '', quantidade: '', unidade: 'KG',
@@ -385,10 +375,10 @@ export default function DUIMPModule({
     setFormData(prev => mergeDuimpPrefill(prev, activeEmpresa, activeEmpresaExterior, activeOperation));
   }, [activeEmpresa, activeEmpresaExterior, activeOperation, view]);
 
-  // Auto-save draft to localStorage with 800ms debounce
+  // Auto-save draft with 800ms debounce.
   useDebounce(() => {
     if (view === 'new' && formData && Object.keys(formData).length > 0) {
-      writeJsonStorage(duimpDraftStorageKey(activeOperation?.id), { formData, step });
+      saveDuimpDraft(activeOperation?.id, formData, step);
     }
   }, 800, [formData, step, view, activeOperation?.id]);
 
@@ -854,8 +844,7 @@ export default function DUIMPModule({
       tributos: Number(totalTributos || 0),
       custoTotal: Number(totalCIF || 0) + Number(totalTributos || 0),
     });
-    // Clear the auto-saved draft on successful registration
-    try { localStorage.removeItem(duimpDraftStorageKey(activeOperation?.id)); } catch {}
+    removeDuimpDraft(activeOperation?.id);
     setRegistrationModal(numero);
   };
 
@@ -1576,7 +1565,7 @@ export default function DUIMPModule({
               <button className="gov-btn gov-btn-secondary" onClick={prevStep}>← Voltar</button>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button className="gov-btn gov-btn-outline" onClick={() => {
-                  writeJsonStorage(duimpDraftStorageKey(activeOperation?.id), { formData, step });
+                  saveDuimpDraft(activeOperation?.id, formData, step);
                 }}><Save size={14} /> Salvar Rascunho</button>
                 <button className="gov-btn gov-btn-success gov-btn-lg" onClick={registrarDUIMP}>
                   <Send size={16} /> Registrar DUIMP
