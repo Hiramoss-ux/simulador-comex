@@ -347,6 +347,22 @@ Validacao:
 - `npm run package:demo` OK: pasta portatil com 53 arquivos e roteiro EduComex incluido.
 - ZIP `release/simulador-comex-demo.zip` recriado com sucesso.
 
+### 2026-05-19 - Servidor local seguro para demo remota
+
+Concluido nesta sessao:
+
+- Criado `scripts/secureDemoServer.mjs`, um gateway local sem dependencias externas que serve somente o build `dist` com tela de login, senha, cookie HttpOnly e expiracao de sessao.
+- Criado `ABRIR_DEMO_SEGURA.bat` para gerar build de producao e abrir a demo protegida em `http://127.0.0.1:4174`.
+- Adicionado script npm `serve:secure-demo`.
+- Criado `docs/DEMO_REMOTA_SEGURA.md` com fluxo recomendado para expor a demo por Cloudflare Tunnel, ngrok ou Tailscale Funnel.
+- `scripts/packageDemo.mjs` atualizado para incluir o servidor seguro, launcher seguro portatil e documentacao de demo remota na pasta `release/simulador-comex-demo`.
+- `scripts/localDailyCheck.mjs` atualizado para validar o servidor seguro como parte do doctor local.
+- `README.md` atualizado com a opcao de demo segura.
+
+Validacao:
+
+- Smoke HTTP manual do servidor seguro OK: acesso sem sessao redireciona para `/login`; login com senha valida cria cookie e entrega o app.
+
 ### 2026-05-18 - Curadoria de alto nivel e melhorias de arquitetura
 
 Concluido nesta sessao:

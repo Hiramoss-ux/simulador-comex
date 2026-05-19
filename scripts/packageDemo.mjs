@@ -62,9 +62,14 @@ function main() {
 
   fs.cpSync(distDir, packageDistDir, { recursive: true });
   fs.copyFileSync(path.join(root, 'scripts', 'serveDist.mjs'), path.join(packageScriptsDir, 'serveDist.mjs'));
+  fs.copyFileSync(path.join(root, 'scripts', 'secureDemoServer.mjs'), path.join(packageScriptsDir, 'secureDemoServer.mjs'));
   if (fs.existsSync(path.join(root, 'docs', 'DEMO_EDUCOMEX.md'))) {
     fs.mkdirSync(packageDocsDir, { recursive: true });
     fs.copyFileSync(path.join(root, 'docs', 'DEMO_EDUCOMEX.md'), path.join(packageDocsDir, 'DEMO_EDUCOMEX.md'));
+  }
+  if (fs.existsSync(path.join(root, 'docs', 'DEMO_REMOTA_SEGURA.md'))) {
+    fs.mkdirSync(packageDocsDir, { recursive: true });
+    fs.copyFileSync(path.join(root, 'docs', 'DEMO_REMOTA_SEGURA.md'), path.join(packageDocsDir, 'DEMO_REMOTA_SEGURA.md'));
   }
   if (fs.existsSync(path.join(root, 'prints-linkedin'))) {
     fs.cpSync(path.join(root, 'prints-linkedin'), packagePrintsDir, { recursive: true });
@@ -110,6 +115,26 @@ node scripts\\serveDist.mjs --host 0.0.0.0 --port 4173 --open
 endlocal
 `);
 
+  writeText('ABRIR_DEMO_SEGURA_PORTATIL.bat', `@echo off
+chcp 65001 >nul
+setlocal
+title SIMULADOR COMEX - Demo segura portatil
+
+cd /d "%~dp0"
+
+where node >nul 2>&1
+if errorlevel 1 (
+    echo [ERRO] Node.js nao encontrado no PATH.
+    echo        Instale o Node.js LTS: https://nodejs.org/
+    pause
+    exit /b 1
+)
+
+node scripts\\secureDemoServer.mjs --host 127.0.0.1 --port 4174 --open
+
+endlocal
+`);
+
   const stats = countFiles(packageDir);
   writeText('README_DEMO_LOCAL.md', `# Simulador COMEX - Demo local
 
@@ -127,6 +152,20 @@ Os prints de apoio ficam em:
 
 \`\`\`txt
 prints-linkedin
+\`\`\`
+
+## Demo segura com senha
+
+Para abrir uma versao local com senha e sessao temporaria:
+
+\`\`\`bat
+ABRIR_DEMO_SEGURA_PORTATIL.bat
+\`\`\`
+
+Para expor essa demo por tunel, leia:
+
+\`\`\`txt
+docs\\DEMO_REMOTA_SEGURA.md
 \`\`\`
 
 ## Como abrir
@@ -168,7 +207,9 @@ Tamanho aproximado: ${formatBytes(stats.bytes)}
     files: stats.count,
     bytes: stats.bytes,
     entrypoint: 'ABRIR_DEMO_PORTATIL.bat',
+    secureEntrypoint: 'ABRIR_DEMO_SEGURA_PORTATIL.bat',
     localUrl: 'http://127.0.0.1:4173',
+    secureLocalUrl: 'http://127.0.0.1:4174',
   }, null, 2)}\n`);
 
   console.log('');

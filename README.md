@@ -49,6 +49,22 @@ npm run build
 npm run serve:dist -- --open
 ```
 
+### Demo segura com senha
+
+Para apresentar o app rodando neste computador com acesso controlado por senha, de duplo clique em:
+
+```bat
+ABRIR_DEMO_SEGURA.bat
+```
+
+Esse modo gera o build de producao, abre um servidor local protegido, mostra uma senha temporaria no terminal e expira a sessao automaticamente. Para gerar um link externo temporario, rode um tunel apontando para `http://127.0.0.1:4174`.
+
+Leia tambem:
+
+```txt
+docs\DEMO_REMOTA_SEGURA.md
+```
+
 ### Empacotar demo para levar
 
 Para gerar uma pasta portatil e um `.zip` da demo local, de duplo clique em:

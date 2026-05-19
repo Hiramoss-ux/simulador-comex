@@ -50,10 +50,12 @@ for (const relativePath of [
   'src/simulation/campaigns/scenarioCampaigns.js',
   'scripts/localHttpSmoke.mjs',
   'scripts/serveDist.mjs',
+  'scripts/secureDemoServer.mjs',
   'scripts/packageDemo.mjs',
   'scripts/finalChecklistAudit.mjs',
   'INICIAR_SIMULADOR.bat',
   'ABRIR_DEMO_BUILD.bat',
+  'ABRIR_DEMO_SEGURA.bat',
   'EMPACOTAR_DEMO.bat',
   'VERIFICAR_SIMULADOR.bat',
   'FECHAR_SIMULADOR.bat',
@@ -64,7 +66,7 @@ for (const relativePath of [
 }
 
 if (pkg) {
-  for (const scriptName of ['dev', 'build', 'preview', 'serve:dist', 'package:demo', 'test', 'doctor', 'smoke:local', 'checklist:final', 'health']) {
+  for (const scriptName of ['dev', 'build', 'preview', 'serve:dist', 'serve:secure-demo', 'package:demo', 'test', 'doctor', 'smoke:local', 'checklist:final', 'health']) {
     addCheck(`script npm: ${scriptName}`, Boolean(pkg.scripts?.[scriptName]));
   }
 }
@@ -96,9 +98,14 @@ addCheck(
     && hasText('scripts/serveDist.mjs', ['http.createServer', 'dist/index.html', 'URLs possiveis na mesma rede']),
 );
 addCheck(
+  'demo segura serve dist com senha e sessao temporaria',
+  hasText('ABRIR_DEMO_SEGURA.bat', ['npm run build', 'node scripts\\secureDemoServer.mjs', '--open'])
+    && hasText('scripts/secureDemoServer.mjs', ['renderLoginPage', 'simulador_demo_session', 'DEMO_PASSWORD', 'ttl-minutes']),
+);
+addCheck(
   'empacotador cria pasta e zip de demo local',
   hasText('EMPACOTAR_DEMO.bat', ['npm run build', 'npm run package:demo', 'Compress-Archive'])
-    && hasText('scripts/packageDemo.mjs', ['release', 'simulador-comex-demo', 'ABRIR_DEMO_PORTATIL.bat']),
+    && hasText('scripts/packageDemo.mjs', ['release', 'simulador-comex-demo', 'ABRIR_DEMO_PORTATIL.bat', 'ABRIR_DEMO_SEGURA_PORTATIL.bat']),
 );
 addCheck(
   'fechamento rapido encerra Vite/Node e Ollama',
