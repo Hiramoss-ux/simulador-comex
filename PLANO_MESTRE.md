@@ -330,6 +330,23 @@ Validacao:
 - `npm test -- src/services/duimpDraftService.test.js` OK: 3 testes passando.
 - `npm test -- src/services/notificationService.test.js src/services/trainingProgress.test.js` OK: 8 testes passando.
 
+### 2026-05-19 - Demo comercial EduComex
+
+Concluido nesta sessao:
+
+- Criado `docs/DEMO_EDUCOMEX.md` com roteiro de 12 a 15 minutos para apresentar o Simulador COMEX a Yuri da Cunha Ferreira / EduComex.
+- O roteiro posiciona o produto como camada pratica complementar de capacitacao profissional: conteudo de um lado, execucao operacional simulada do outro.
+- Demo estruturada em Dashboard, Modo Treinamento Guiado, Cenarios, Bancada DUIMP/importacao, documentos/PDFs, logistica, cambio e financeiro.
+- Incluidos pitch de abertura, demo curta de 7 minutos, perguntas para descoberta, follow-up e checklist pre-call.
+- `scripts/packageDemo.mjs` atualizado para incluir `docs/DEMO_EDUCOMEX.md` e a pasta `prints-linkedin/` dentro da demo portatil.
+- `release/simulador-comex-demo.zip` recriado com roteiro e prints de apoio para plano B de apresentacao.
+
+Validacao:
+
+- `npm run build` OK: 1610 modulos transformados.
+- `npm run package:demo` OK: pasta portatil com 53 arquivos e roteiro EduComex incluido.
+- ZIP `release/simulador-comex-demo.zip` recriado com sucesso.
+
 ### 2026-05-18 - Curadoria de alto nivel e melhorias de arquitetura
 
 Concluido nesta sessao:

@@ -8,6 +8,8 @@ const releaseDir = path.join(root, 'release');
 const packageDir = path.join(releaseDir, 'simulador-comex-demo');
 const packageDistDir = path.join(packageDir, 'dist');
 const packageScriptsDir = path.join(packageDir, 'scripts');
+const packageDocsDir = path.join(packageDir, 'docs');
+const packagePrintsDir = path.join(packageDir, 'prints-linkedin');
 
 function ensureInsideRoot(targetPath) {
   const relative = path.relative(root, targetPath);
@@ -60,6 +62,13 @@ function main() {
 
   fs.cpSync(distDir, packageDistDir, { recursive: true });
   fs.copyFileSync(path.join(root, 'scripts', 'serveDist.mjs'), path.join(packageScriptsDir, 'serveDist.mjs'));
+  if (fs.existsSync(path.join(root, 'docs', 'DEMO_EDUCOMEX.md'))) {
+    fs.mkdirSync(packageDocsDir, { recursive: true });
+    fs.copyFileSync(path.join(root, 'docs', 'DEMO_EDUCOMEX.md'), path.join(packageDocsDir, 'DEMO_EDUCOMEX.md'));
+  }
+  if (fs.existsSync(path.join(root, 'prints-linkedin'))) {
+    fs.cpSync(path.join(root, 'prints-linkedin'), packagePrintsDir, { recursive: true });
+  }
 
   writeText('ABRIR_DEMO_PORTATIL.bat', `@echo off
 chcp 65001 >nul
@@ -105,6 +114,20 @@ endlocal
   writeText('README_DEMO_LOCAL.md', `# Simulador COMEX - Demo local
 
 Esta pasta contem uma versao buildada do Simulador COMEX para demonstracao local.
+
+## Roteiro EduComex
+
+Para uma conversa com EduComex/Yuri da Cunha Ferreira, use:
+
+\`\`\`txt
+docs\\DEMO_EDUCOMEX.md
+\`\`\`
+
+Os prints de apoio ficam em:
+
+\`\`\`txt
+prints-linkedin
+\`\`\`
 
 ## Como abrir
 
