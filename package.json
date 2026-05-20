@@ -10,6 +10,7 @@
     "serve:dist": "node scripts/serveDist.mjs",
     "serve:secure-demo": "node scripts/secureDemoServer.mjs",
     "package:demo": "node scripts/packageDemo.mjs",
+    "package:cloud-demo": "node scripts/packageCloudDemo.mjs",
     "test": "vitest run",
     "doctor": "node scripts/localDailyCheck.mjs",
     "smoke:local": "node scripts/localHttpSmoke.mjs",
