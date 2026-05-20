@@ -4,7 +4,7 @@ Objetivo: publicar uma demo estavel para avaliacao externa por uma semana, sem d
 
 ## Decisao recomendada para a demo com EduComex
 
-Usar **Cloudflare Pages Direct Upload** com **Cloudflare Access** na frente.
+Usar **Cloudflare Pages Direct Upload** com uma protecao de borda por `_worker.js` ou, se a conta estiver com Zero Trust configurado, **Cloudflare Access** na frente.
 
 Motivos:
 
@@ -12,7 +12,7 @@ Motivos:
 - nao conecta o repositorio privado inteiro ao provedor;
 - nao envia `src`, `.git`, `node_modules`, snapshots de registro ou documentos internos;
 - permite link HTTPS estavel;
-- permite controlar acesso por email/senha/OTP via Cloudflare Access;
+- permite controlar acesso por usuario/senha na borda ou por email/senha/OTP via Cloudflare Access;
 - pode ser removido ao fim dos 7 dias.
 
 ## Limite importante
@@ -42,6 +42,18 @@ release/simulador-comex-cloud-demo
 ```
 
 Essa pasta contem apenas o build cloud. Nao contem codigo-fonte organizado.
+
+Para gerar o pacote ja protegido por usuario/senha na borda:
+
+```powershell
+$env:CLOUD_DEMO_USERNAME='demo'
+$env:CLOUD_DEMO_PASSWORD='senha-temporaria-forte'
+$env:CLOUD_DEMO_EXPIRES_AT='2026-05-27T23:59:59-03:00'
+npm run build
+npm run package:cloud-demo
+```
+
+O `_worker.js` gerado exige Basic Auth antes de servir qualquer arquivo do app.
 
 ## Publicar no Cloudflare Pages
 
@@ -85,4 +97,3 @@ Opcoes:
 - Apagar o projeto Pages; ou
 - Revogar a politica no Cloudflare Access; ou
 - Trocar o dominio/URL e publicar uma nova versao.
-

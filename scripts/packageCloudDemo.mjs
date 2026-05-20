@@ -6,6 +6,8 @@ const distDir = path.join(root, 'dist');
 const releaseDir = path.join(root, 'release');
 const packageDir = path.join(releaseDir, 'simulador-comex-cloud-demo');
 const manifestPath = path.join(packageDir, 'DEMO_CLOUD_MANIFEST.json');
+const demoUsername = process.env.CLOUD_DEMO_USERNAME || '';
+const demoPassword = process.env.CLOUD_DEMO_PASSWORD || '';
 
 function assertFile(filePath, message) {
   if (!fs.existsSync(filePath)) throw new Error(message);
@@ -49,6 +51,53 @@ function main() {
   fs.mkdirSync(releaseDir, { recursive: true });
   fs.cpSync(distDir, packageDir, { recursive: true });
 
+  if (demoPassword) {
+    const username = demoUsername || 'demo';
+    const workerSource = `const USERNAME = ${JSON.stringify(username)};
+const PASSWORD = ${JSON.stringify(demoPassword)};
+const EXPIRES_AT = ${JSON.stringify(process.env.CLOUD_DEMO_EXPIRES_AT || '')};
+
+function unauthorized() {
+  return new Response('Acesso restrito ao Simulador COMEX.', {
+    status: 401,
+    headers: {
+      'WWW-Authenticate': 'Basic realm="Simulador COMEX Demo", charset="UTF-8"',
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex, nofollow, noarchive',
+    },
+  });
+}
+
+function isAuthorized(request) {
+  const authorization = request.headers.get('Authorization') || '';
+  const expected = 'Basic ' + btoa(USERNAME + ':' + PASSWORD);
+  return authorization === expected;
+}
+
+export default {
+  async fetch(request, env) {
+    if (EXPIRES_AT && Date.now() > Date.parse(EXPIRES_AT)) {
+      return new Response('Demo expirada.', {
+        status: 410,
+        headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow, noarchive' },
+      });
+    }
+
+    if (!isAuthorized(request)) return unauthorized();
+
+    const response = await env.ASSETS.fetch(request);
+    const headers = new Headers(response.headers);
+    headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    headers.set('X-Content-Type-Options', 'nosniff');
+    headers.set('Referrer-Policy', 'no-referrer');
+    headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  },
+};
+`;
+    fs.writeFileSync(path.join(packageDir, '_worker.js'), workerSource, 'utf8');
+  }
+
   const stats = countFiles(packageDir);
   const manifest = {
     name: 'simulador-comex-cloud-demo',
@@ -57,9 +106,12 @@ function main() {
     files: stats.count,
     bytes: stats.bytes,
     recommendedHost: 'Cloudflare Pages Direct Upload',
+    protectedByWorkerBasicAuth: Boolean(demoPassword),
     notes: [
       'Pacote contem apenas build estatico, nao contem src, .git, node_modules ou snapshots de registro.',
-      'Protecao real de acesso deve ser feita no provedor, por exemplo Cloudflare Access com allowlist de email.',
+      demoPassword
+        ? 'Pacote inclui _worker.js com Basic Auth na borda do Cloudflare Pages.'
+        : 'Protecao real de acesso deve ser feita no provedor, por exemplo Cloudflare Access com allowlist de email, ou gere o pacote com CLOUD_DEMO_PASSWORD.',
       'IA local/Ollama nao funciona neste pacote cloud estatico; usar fallback offline ou backend futuro.',
     ],
   };
@@ -78,4 +130,3 @@ function main() {
 }
 
 main();
-
