@@ -1,5 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
-import { useDebounce } from '../hooks/useDebounce';
+import { useState, useCallback, useRef } from 'react';
 import {
   Plus, FileInput, Search, Eye, X, Trash2,
   CheckCircle2, AlertCircle, ChevronRight, Save, Send,
@@ -12,6 +11,7 @@ import {
   TAXA_SISCOMEX_FIXA, TAXA_SISCOMEX_ADICAO, ICMS_PADRAO
 } from '../data/mockData';
 import { getFullNCMList } from '../utils/useNCMList';
+import { useDuimpState } from '../hooks/useDuimpState';
 import { empresasBrasileiras, empresasEstrangeiras } from '../data/empresas';
 import NCMCombobox from './NCMCombobox';
 import DuimpErrorCasesSection from './duimp/DuimpErrorCasesSection';
@@ -23,7 +23,7 @@ import { DuimpTrainingTabSwitcher } from './duimp/DuimpTrainingControls';
 import DuimpWizardHeader from './duimp/DuimpWizardHeader';
 import DuimpWizardSteps from './duimp/DuimpWizardSteps';
 import { readJsonStorage, STORAGE_KEYS, writeJsonStorage } from '../constants/storage';
-import { loadDuimpDraft, removeDuimpDraft, saveDuimpDraft } from '../services/duimpDraftService';
+import { removeDuimpDraft } from '../services/duimpDraftService';
 import { exportSimplePdf } from '../utils/pdfExport';
 import {
   DUIMP_DECISION_OPTIONS,
@@ -173,50 +173,6 @@ function Tip({ text }) {
   );
 }
 
-function mapInvoiceItemsToDuimpItems(invoice) {
-  if (!Array.isArray(invoice?.items)) return [];
-
-  return invoice.items
-    .filter(item => item?.desc || item?.descricao)
-    .map((item, index) => {
-      const quantidade = item.qty || item.quantidade || '';
-      const total = item.total || item.valorVMLE || item.valorFOB || '';
-      const valorVMLE = parseFloat(total) || 0;
-
-      return {
-        id: `invoice-${index + 1}`,
-        ncm: item.ncm || '',
-        descricao: item.desc || item.descricao || '',
-        quantidade,
-        unidade: item.unidade || 'UN',
-        pesoLiq: item.pesoLiq || quantidade || '',
-        pesoBruto: item.pesoBruto || item.pesoLiq || quantidade || '',
-        valorVMLE: valorVMLE || '',
-        valorFrete: item.valorFrete || '',
-        valorSeguro: item.valorSeguro || '',
-        descComplementar: `Item importado da fatura comercial ${invoice.number || ''}`.trim(),
-      };
-    });
-}
-
-function mergeDocumentsIntoDuimpForm(baseForm, activeOperation) {
-  const documentos = activeOperation?.documentos || {};
-  const invoice = documentos.invoice;
-  const transportDoc = documentos.bl || documentos.awb;
-  const invoiceItems = mapInvoiceItemsToDuimpItems(invoice);
-
-  return {
-    ...baseForm,
-    incoterm: invoice?.incoterm || baseForm.incoterm,
-    moeda: invoice?.moeda || invoice?.currency || baseForm.moeda,
-    viaTransporte: documentos.awb ? '04' : documentos.bl ? '01' : baseForm.viaTransporte,
-    conhecimentoCarga: transportDoc?.number || baseForm.conhecimentoCarga,
-    dataChegada: transportDoc?.date || baseForm.dataChegada,
-    nomeTransportador: transportDoc?.armadorNome || transportDoc?.airlineNome || baseForm.nomeTransportador,
-    itens: invoiceItems.length ? invoiceItems : baseForm.itens,
-  };
-}
-
 function uniqueDocumentsByNumber(docs) {
   const seen = new Set();
   return docs.filter(doc => {
@@ -227,37 +183,6 @@ function uniqueDocumentsByNumber(docs) {
     seen.add(key);
     return true;
   });
-}
-
-function getInitialDuimpForm(activeEmpresa, activeEmpresaExterior, activeOperation) {
-  const empresaBR = activeEmpresa || activeOperation?.empresaBR;
-  const empresaExterior = activeEmpresaExterior || activeOperation?.empresaExterior;
-  const defaultPais = empresaExterior?.pais || 'CN';
-
-  const baseForm = {
-    cnpjImportador: empresaBR?.cnpj || '',
-    razaoSocial: empresaBR?.razaoSocial || '',
-    urDespacho: '',
-    viaTransporte: '01',
-    incoterm: 'CIF',
-    moeda: 'USD',
-    paisOrigem: defaultPais,
-    paisProcedencia: defaultPais,
-    paisAquisicao: defaultPais,
-    enquadramento: '90000',
-    fornecedorNome: empresaExterior?.nome || '',
-    fornecedorEndereco: empresaExterior?.endereco || '',
-    fornecedorPais: defaultPais,
-    nomeTransportador: '',
-    paisTransportador: '',
-    conhecimentoCarga: '',
-    dataChegada: '',
-    formaPagamento: 'REMESSA',
-    bancoNegociador: '',
-    itens: [],
-  };
-
-  return mergeDocumentsIntoDuimpForm(baseForm, activeOperation);
 }
 
 function loadDuimpTrainingAttempts() {
@@ -296,26 +221,6 @@ function saveDuimpImportMissionAttempts(attempts) {
   writeJsonStorage(STORAGE_KEYS.DUIMP_IMPORT_MISSION_TRAINING, attempts);
 }
 
-function mergeDuimpPrefill(formData, activeEmpresa, activeEmpresaExterior, activeOperation) {
-  const empresaBR = activeEmpresa || activeOperation?.empresaBR;
-  const empresaExterior = activeEmpresaExterior || activeOperation?.empresaExterior;
-  const defaultPais = empresaExterior?.pais || 'CN';
-  const documentsPrefill = mergeDocumentsIntoDuimpForm(formData, activeOperation);
-
-  return {
-    ...documentsPrefill,
-    cnpjImportador: formData.cnpjImportador || empresaBR?.cnpj || '',
-    razaoSocial: formData.razaoSocial || empresaBR?.razaoSocial || '',
-    paisOrigem: formData.paisOrigem || defaultPais,
-    paisProcedencia: formData.paisProcedencia || defaultPais,
-    paisAquisicao: formData.paisAquisicao || defaultPais,
-    fornecedorNome: formData.fornecedorNome || empresaExterior?.nome || '',
-    fornecedorEndereco: formData.fornecedorEndereco || empresaExterior?.endereco || '',
-    fornecedorPais: formData.fornecedorPais || defaultPais,
-    itens: formData.itens?.length ? formData.itens : documentsPrefill.itens,
-  };
-}
-
 export default function DUIMPModule({
   activeEmpresa,
   activeEmpresaExterior,
@@ -331,17 +236,22 @@ export default function DUIMPModule({
   const [filterSituacao, setFilterSituacao] = useState('');
   const [searchText, setSearchText] = useState('');
 
-  const [step, setStep] = useState(() => loadDuimpDraft(activeOperation?.id).step);
-  const [formData, setFormData] = useState(() => {
-    const initialForm = getInitialDuimpForm(activeEmpresa, activeEmpresaExterior, activeOperation);
-    return loadDuimpDraft(activeOperation?.id, initialForm).formData;
-  });
+  const {
+    errors,
+    formData,
+    resetFormToInitial,
+    saveCurrentDraft,
+    setErrors,
+    setFormData,
+    setStep,
+    step,
+    updateField,
+  } = useDuimpState({ activeEmpresa, activeEmpresaExterior, activeOperation, view });
   const [currentItem, setCurrentItem] = useState({
     ncm: '', descricao: '', quantidade: '', unidade: 'KG',
     pesoLiq: '', pesoBruto: '', valorVMLE: '', valorFrete: '', valorSeguro: '',
     descComplementar: '',
   });
-  const [errors, setErrors] = useState({});
   const [showItemModal, setShowItemModal] = useState(false);
   const [registrationModal, setRegistrationModal] = useState(null);
   const [canalAtribuido, setCanalAtribuido] = useState(null);
@@ -369,23 +279,6 @@ export default function DUIMPModule({
   const [missaoTentativas, setMissaoTentativas] = useState(loadDuimpImportMissionAttempts);
   const [missaoSalvaMessage, setMissaoSalvaMessage] = useState('');
   const itemCounter = useRef(1);
-
-  useEffect(() => {
-    if (view !== 'new') return;
-    setFormData(prev => mergeDuimpPrefill(prev, activeEmpresa, activeEmpresaExterior, activeOperation));
-  }, [activeEmpresa, activeEmpresaExterior, activeOperation, view]);
-
-  // Auto-save draft with 800ms debounce.
-  useDebounce(() => {
-    if (view === 'new' && formData && Object.keys(formData).length > 0) {
-      saveDuimpDraft(activeOperation?.id, formData, step);
-    }
-  }, 800, [formData, step, view, activeOperation?.id]);
-
-  const updateField = useCallback((f, v) => {
-    setFormData(prev => ({ ...prev, [f]: v }));
-    setErrors(prev => ({ ...prev, [f]: undefined }));
-  }, []);
 
   const gerarAleatorio = () => {
     const randomEmpresaBR = empresasBrasileiras[Math.floor(Math.random() * empresasBrasileiras.length)];
@@ -850,7 +743,7 @@ export default function DUIMPModule({
 
   const closeRegistration = () => {
     setRegistrationModal(null); setCanalAtribuido(null); setView('list'); setStep(1);
-    setFormData(getInitialDuimpForm(activeEmpresa, activeEmpresaExterior, activeOperation));
+    resetFormToInitial();
     setErrors({});
   };
 
@@ -858,7 +751,7 @@ export default function DUIMPModule({
     setView('new');
     setStep(1);
     setErrors({});
-    setFormData(getInitialDuimpForm(activeEmpresa, activeEmpresaExterior, activeOperation));
+    resetFormToInitial();
   };
 
   const handleMissaoShortcut = (shortcut) => {
@@ -1279,7 +1172,7 @@ export default function DUIMPModule({
         onCancel={() => {
           setView('list');
           setStep(1);
-          setFormData(getInitialDuimpForm(activeEmpresa, activeEmpresaExterior, activeOperation));
+          resetFormToInitial();
           setErrors({});
         }}
       />
@@ -1565,7 +1458,7 @@ export default function DUIMPModule({
               <button className="gov-btn gov-btn-secondary" onClick={prevStep}>← Voltar</button>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button className="gov-btn gov-btn-outline" onClick={() => {
-                  saveDuimpDraft(activeOperation?.id, formData, step);
+                  saveCurrentDraft();
                 }}><Save size={14} /> Salvar Rascunho</button>
                 <button className="gov-btn gov-btn-success gov-btn-lg" onClick={registrarDUIMP}>
                   <Send size={16} /> Registrar DUIMP
