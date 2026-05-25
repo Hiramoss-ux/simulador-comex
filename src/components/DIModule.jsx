@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, FileText, Save } from 'lucide-react';
-import { cfopsImportacao, incoterms, moedas, paises, urfs, viasTransporte } from '../data/mockData';
+import { cfopsImportacao, incoterms, moedas, paises, urfs, viasTransporte } from '../data/comexReferenceData';
 
 const STATUS_OPTIONS = [
   'RASCUNHO',

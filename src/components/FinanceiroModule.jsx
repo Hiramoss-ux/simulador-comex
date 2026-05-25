@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { DollarSign, ArrowUpRight, ArrowDownRight, FileText, CreditCard, AlertCircle } from 'lucide-react';
-import { moedas } from '../data/mockData';
+import { moedas } from '../data/comexReferenceData';
 
 const brlFormatter = new Intl.NumberFormat('pt-BR', {
   style: 'currency',

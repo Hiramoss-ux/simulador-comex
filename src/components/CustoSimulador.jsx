@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Calculator, AlertCircle, ShieldCheck, RefreshCw } from 'lucide-react';
-import { moedas, TAXA_SISCOMEX_FIXA, ICMS_PADRAO } from '../data/mockData';
+import { moedas } from '../data/comexReferenceData';
+import { ICMS_PADRAO, TAXA_SISCOMEX_FIXA } from '../data/declarationSamples';
 import { getFullNCMList } from '../utils/useNCMList';
 import NCMCombobox from './NCMCombobox';
 

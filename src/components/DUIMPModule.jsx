@@ -5,11 +5,18 @@ import {
   Download, RefreshCw, Building2, CreditCard, ShieldCheck
 } from 'lucide-react';
 import {
-  sampleDUIMPs, paises, moedas, cfopsImportacao,
+  paises, moedas, cfopsImportacao,
   urfs, enquadramentos, incoterms, viasTransporte,
-  situacoesDUIMP, gerarNumeroDUIMP, orgaosAnuentes,
-  TAXA_SISCOMEX_FIXA, TAXA_SISCOMEX_ADICAO, ICMS_PADRAO
-} from '../data/mockData';
+  situacoesDUIMP
+} from '../data/comexReferenceData';
+import {
+  gerarNumeroDUIMP,
+  ICMS_PADRAO,
+  orgaosAnuentes,
+  sampleDUIMPs,
+  TAXA_SISCOMEX_ADICAO,
+  TAXA_SISCOMEX_FIXA,
+} from '../data/declarationSamples';
 import { getFullNCMList } from '../utils/useNCMList';
 import { useDuimpState } from '../hooks/useDuimpState';
 import { empresasBrasileiras, empresasEstrangeiras } from '../data/empresas';

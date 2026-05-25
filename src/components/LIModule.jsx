@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download, FileText, Send, XCircle } from 'lucide-react';
-import { moedas, paises } from '../data/mockData';
+import { moedas, paises } from '../data/comexReferenceData';
 import { exportSimplePdf, pdfFormatters } from '../utils/pdfExport';
 
 const STATUS_OPTIONS = [

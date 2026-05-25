@@ -15,7 +15,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { sampleDUEs, sampleDUIMPs } from '../data/mockData';
+import { sampleDUEs, sampleDUIMPs } from '../data/declarationSamples';
 import { getFullNCMList } from '../utils/useNCMList';
 import { auditDocumentQuality } from '../services/documentQualityService';
 import { auditOperation } from '../services/operationAuditService';

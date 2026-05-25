@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Package, Plane, Ship, Truck } from 'lucide-react';
-import { incoterms } from '../data/mockData';
+import { incoterms } from '../data/comexReferenceData';
 
 const GROUP_COLORS = {
   E: { bg: '#FDE8E8', border: '#E52207', text: '#6C1107', label: 'Grupo E - Partida' },

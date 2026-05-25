@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, CreditCard, Download, FileText, Plus, Trash2, XCircle } from 'lucide-react';
-import { incoterms, moedas } from '../data/mockData';
+import { incoterms, moedas } from '../data/comexReferenceData';
 import { exportSimplePdf, pdfFormatters } from '../utils/pdfExport';
 
 const DEFAULT_DOCUMENTS = [

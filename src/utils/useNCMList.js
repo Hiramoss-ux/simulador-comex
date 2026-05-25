@@ -1,15 +1,15 @@
 import { useState, useMemo, useCallback } from 'react';
-import { ncmList as ncmListBase } from '../data/mockData';
+import { ncmList as ncmListBase } from '../data/comexReferenceData';
 import tipiData from '../data/tipiNCM.json';
 import { readJsonStorage, readStorage, STORAGE_KEYS } from '../constants/storage';
 
-// Build a Map of enriched NCMs from mockData (these have tec, pis, cofins, lpco, unit)
+// Build a Map of enriched NCMs from the curated COMEX reference list.
 const enrichedMap = new Map();
 ncmListBase.forEach(n => enrichedMap.set(n.code, n));
 
 /**
- * Constrói a lista completa: TIPI oficial (11 mil+) + enriched mockData + customizadas.
- * NCMs da mockData sobrescrevem o TIPI (pois têm dados fiscais detalhados).
+ * Constrói a lista completa: TIPI oficial (11 mil+) + NCMs enriquecidas + customizadas.
+ * NCMs enriquecidas sobrescrevem o TIPI (pois têm dados fiscais detalhados).
  * NCMs customizadas sobrescrevem ambos.
  */
 function buildFullList(customNCMs = []) {
@@ -30,7 +30,7 @@ function buildFullList(customNCMs = []) {
     });
   });
 
-  // 2. Enriched mockData — sobrescreve com dados fiscais detalhados
+  // 2. NCMs enriquecidas — sobrescreve com dados fiscais detalhados
   ncmListBase.forEach(n => {
     map.set(n.code, { ...n });
   });

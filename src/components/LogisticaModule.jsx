@@ -8,7 +8,7 @@ import {
   gerarNumeroBL, gerarNumeroAWB, gerarNumeroInvoice, gerarNumeroPackingList,
   gerarNumeroConteiner, gerarNumeroSeal, gerarNumeroCRT, gerarNumeroCTe, gerarChaveCTe
 } from '../data/logistica';
-import { paises } from '../data/mockData';
+import { paises } from '../data/comexReferenceData';
 import { empresasEstrangeiras } from '../data/empresas';
 import { exportSimplePdf } from '../utils/pdfExport';
 import { buildLogisticsPdfDefinition } from '../services/logisticsPdfService';

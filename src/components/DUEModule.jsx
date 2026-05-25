@@ -5,10 +5,11 @@ import {
   Download, Filter, RefreshCw
 } from 'lucide-react';
 import {
-  sampleDUEs, paises, moedas, cfopsExportacao,
+  paises, moedas, cfopsExportacao,
   urfs, formasExportacao, enquadramentos, incoterms,
-  situacoesDUE, gerarNumeroDUE, viasTransporte
-} from '../data/mockData';
+  situacoesDUE, viasTransporte
+} from '../data/comexReferenceData';
+import { gerarNumeroDUE, sampleDUEs } from '../data/declarationSamples';
 import { getFullNCMList } from '../utils/useNCMList';
 import NCMCombobox from './NCMCombobox';
 import { empresasBrasileiras } from '../data/empresas';

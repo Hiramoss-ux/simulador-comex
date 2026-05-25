@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, Download, FileText, Plus, Trash2 } from 'lucide-react';
-import { cfopsExportacao, cfopsImportacao } from '../data/mockData';
+import { cfopsExportacao, cfopsImportacao } from '../data/comexReferenceData';
 import { exportSimplePdf, pdfFormatters } from '../utils/pdfExport';
 
 function onlyDigits(value) {

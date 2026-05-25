@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Download, FileText, Plus, Printer, Trash2 } from 'lucide-react';
-import { incoterms, moedas } from '../data/mockData';
+import { incoterms, moedas } from '../data/comexReferenceData';
 import { exportSimplePdf, pdfFormatters } from '../utils/pdfExport';
 
 function generateProformaNumber() {

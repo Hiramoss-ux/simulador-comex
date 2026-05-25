@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Plus, Package, Edit3, Trash2, Eye, X, Search, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { orgaosAnuentes } from '../data/mockData';
+import { orgaosAnuentes } from '../data/declarationSamples';
 import { getFullNCMList } from '../utils/useNCMList';
 import NCMCombobox from './NCMCombobox';
 
