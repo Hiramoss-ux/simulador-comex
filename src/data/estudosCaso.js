@@ -1,4 +1,5 @@
 export const CATEGORIAS_ESTUDO = [
+  { id: 'pratica-real', label: 'Prática Real', cor: '#168821', bg: '#DCEFD8' },
   { id: 'omc', label: 'OMC e contencioso', cor: '#1351B4', bg: '#E0EDFF' },
   { id: 'defesa-comercial', label: 'Defesa comercial', cor: '#7F1D1D', bg: '#FEE2E2' },
   { id: 'sustentabilidade', label: 'Sustentabilidade', cor: '#0C5621', bg: '#DCEFD8' },
@@ -195,4 +196,96 @@ export const ESTUDOS_CASO = [
       { label: 'MDIC/Camex - Tarifas vigentes', url: 'https://www.gov.br/mdic/pt-br/assuntos/camex/se-camex/strat/tarifas/vigentes' },
     ],
   },
+  {
+    id: 'real-reexportacao-cr02',
+    titulo: 'Caso real CR-02/2026 - Reexportação Aduaneira & Triangulação',
+    subtitulo: 'Como tratar carga não nacionalizada em CLIA, emissão de DU-E, valoração e risco fitossanitário.',
+    categoria: 'pratica-real',
+    dificuldade: 'avancado',
+    tempo: '25 min',
+    foco: 'Reexportação, DU-E, Recinto Alfandegado (CLIA Itapoá), Seller vs Shipper, MAPA/MAGA',
+    resumo:
+      'Dois contêineres de uva passa do Uzbequistão em recinto alfandegado (CLIA Itapoá/SC) retornaram ao exterior via DU-E sem registro de DUIMP por desacordo comercial, sendo vendidos para a Guatemala.',
+    contexto: [
+      'Produto: uva passa variedade Flame em caixas de 10 kg (NCM 0806.20.00).',
+      'Situação aduaneira: carga nunca nacionalizada, mantida sob controle aduaneiro no CLIA Itapoá/SC.',
+      'Atores da triangulação: Silk Road Foods LLC (Seller comercial / Uzbequistão), Importador BR (shipper aduaneiro), Agropecuaria del Istmo (Consignatário final na Guatemala).',
+      'Desafio documental: a fatura para o comprador na Guatemala deve ser emitida pelo Seller original (Global Export), e não pelo Shipper aduaneiro no Brasil.',
+    ],
+    linhaDoTempo: [
+      { ano: '03/2026', evento: 'Carga chega ao Brasil vinda do Uzbequistão e fica em recinto alfandegado sob controle aduaneiro.' },
+      { ano: '06/2026', evento: 'Empresas fecham acordo de devolução/venda para a Guatemala sem nacionalização no Brasil.' },
+      { ano: '07/2026', evento: 'Registro da DU-E 26BR001161071-7 e troca de contêineres sob supervisão alfandegária em Itapoá/SC.' },
+      { ano: '08/2026', evento: 'ETA em Santo Tomás de Castilla/Guatemala e conferência de exigências fitossanitárias do MAGA.' },
+    ],
+    atores: ['Importador BR (shipper aduaneiro)', 'Silk Road Foods LLC (Seller Uzbequistão)', 'Agropecuaria del Istmo (Buyer Guatemala)', 'Receita Federal / CLIA Itapoá', 'MAPA / MAGA'],
+    dilema:
+      'Como emitir a documentação correta para desembaraço na Guatemala sem gerar duplicidade de fatura comercial e sem expor laudos sanitários conflitantes?',
+    decisoes: [
+      'Utilizar a fatura comercial original do Seller (Silk Road Foods LLC) no contrato GEC-237 Ap. 5.',
+      'Emitir Packing List do importador brasileiro cobrindo o embarque físico reexportado.',
+      'Conferir qual lote (calibrado R-RF-C vs não calibrado R-RF-UNC) foi estufado em qual contêiner antes de enviar os documentos ao destino.',
+      'Não enviar cartas de rechaço sanitário antigo de outros lotes que possam confundir a fiscalização da Guatemala.',
+    ],
+    riscos: [
+      'Se o importador emitir fatura de venda, haverá duas faturas com valores diferentes para a mesma carga, travando o desembaraço no destino.',
+      'Se trocar os lotes de contêiner sem alterar o Packing List, o certificado fitossanitário não baterá com a marcação das caixas.',
+      'Risco de travamento sanitário se o MAGA da Guatemala exigir certificado de reexportação emitido pelo MAPA.',
+    ],
+    licoes: [
+      'Reexportação sem nacionalização preserva a origem da mercadoria e exige DU-E sem cobrança de impostos de importação.',
+      'Shipper aduaneiro não é necessariamente o vendedor comercial da carga.',
+      'Curadoria documental rigorosa evita que documentos internos de contencioso vazem para a alfândega de destino.',
+    ],
+    exercicio:
+      'Analise a lista de documentos do caso 6129 C-D e identifique quais 2 documentos JAMAIS devem ser enviados ao corretor aduaneiro na Guatemala e por quê.',
+    fontes: [
+      { label: 'Manual DU-E - Reexportação sob controle aduaneiro', url: 'https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/manual-due' },
+    ],
+  },
+  {
+    id: 'real-vigiagro-tamaras',
+    titulo: 'Caso real CR-03/2026 - Exigência Fitossanitária VIGIAGRO em Tâmaras Medjoul',
+    subtitulo: 'Manejo de exigências fiscais/sanitárias no Porto de Santos para frutas secas importadas.',
+    categoria: 'pratica-real',
+    dificuldade: 'intermediario',
+    tempo: '20 min',
+    foco: 'VIGIAGRO, MAPA, Fumigação, Licença LPCO, Porto de Santos, DUIMP',
+    resumo:
+      'Importação de 1 contêiner de Tâmaras Medjoul secas (NCM 0804.10.00) retida temporariamente no Porto de Santos para inspeção do VIGIAGRO e exigência de laudo de tratamento fitossanitário.',
+    contexto: [
+      'Produto: Tâmaras Medjoul frescas/secas em caixas (NCM 0804.10.00).',
+      'Fornecedor: Levant Date Growers Co. (Jordânia/Palestina).',
+      'Porto de desembarque: Santos/SP.',
+      'Exigência principal: Laudo de tratamento fitossanitário (fumigação) e certidão de inspeção vegetal VIGIAGRO.',
+    ],
+    linhaDoTempo: [
+      { ano: 'Dia 01', evento: 'Chegada do contêiner ao Porto de Santos e vinculação da DUIMP à licença LPCO/MAPA.' },
+      { ano: 'Dia 03', evento: 'VIGIAGRO emite Termo de Exigência solicitando Laudo de Fumigação e amostragem física.' },
+      { ano: 'Dia 05', evento: 'Apresentação do laudo com dosagem de agrotóxico/expurgo e deferimento do LPCO.' },
+      { ano: 'Dia 07', evento: 'Desembaraço da DUIMP e liberação do contêiner no terminal.' },
+    ],
+    atores: ['Importador BR', 'Levant Date Growers (Exportador)', 'VIGIAGRO / MAPA (Fiscalização)', 'Despachante Santos'],
+    dilema:
+      'Como atender à exigência do VIGIAGRO sem estourar o free time e gerar custo excessivo de demurrage?',
+    decisoes: [
+      'Exigir que o exportador envie o Certificado de Fumigação assinado antes da atracação do navio.',
+      'Anexar o comprovante de tratamento diretamente no dossiê do LPCO no Portal Único.',
+      'Acompanhar a vistoria física do MAPA com representante do despachante.',
+    ],
+    riscos: [
+      'Laudo de fumigação sem especificação de produto ou tempo de exposição gera indeferimento pelo fiscal do MAPA.',
+      'Demora no atendimento da exigência acarreta diárias de contêiner (demurrage) e armazenagem no terminal portuário.',
+    ],
+    licoes: [
+      'Documentos sanitários e fitossanitários devem ser conferidos pré-embarque.',
+      'A DUIMP depende do deferimento prévio ou vinculado das licenças LPCO nos órgãos anuentes.',
+    ],
+    exercicio:
+      'Monte a lista de checagem pré-embarque para importação de tâmaras ou frutas secas com exigência VIGIAGRO.',
+    fontes: [
+      { label: 'VIGIAGRO - Manual de Vistoria de Alimentos Importados', url: 'https://www.gov.br/agricultura/pt-br/assuntos/vigilancia-agropecuaria' },
+    ],
+  },
 ];
+

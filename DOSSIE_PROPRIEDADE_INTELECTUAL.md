@@ -1,6 +1,6 @@
 # Dossie de Propriedade Intelectual - Simulador COMEX
 
-Data de preparacao: 19 de maio de 2026
+Data de preparacao: 8 de agosto de 2026
 
 Este dossie organiza os materiais iniciais para protecao do projeto **Simulador COMEX**. Ele nao substitui orientacao juridica, mas cria uma base clara para registro de programa de computador, avaliacao de patente e conversas com advogados, parceiros ou potenciais clientes.
 
@@ -12,9 +12,9 @@ Prioridade imediata. O Simulador COMEX e um software com codigo-fonte, interface
 
 Material tecnico preparado:
 
-- Snapshot do codigo-fonte: `release/simulador-comex-source-snapshot-2026-05-19.zip`
-- Commit base do snapshot: `0e9940d`
-- SHA-256: `89937D4668C39642B416FF28A457024FD428C3420976E181041865ACA3D2A39C`
+- Snapshot do codigo-fonte: `release/simulador-comex-source-snapshot-2026-08-08.zip`
+- Commit base do snapshot: `main` (bancada DUIMP, 36 aulas, casos reais anonimizados)
+- SHA-256: `1432A4EE74F5422D2B902B42450C90689D12A44AC2DD5D0F4E25A7353908836E`
 - Repositorio privado: <https://github.com/Hiramoss-ux/simulador-comex>
 
 ### Frente B - Avaliacao de patente

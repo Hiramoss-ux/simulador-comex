@@ -1,4 +1,7 @@
-export const COMEX_SCENARIOS = [
+import { CASOS_OPERACIONAIS_REAIS } from './casosOperacionaisReais.js';
+import { CASOS_REAIS } from './casosReais.js';
+
+export const BASE_COMEX_SCENARIOS = [
   {
     id: 'exp-cafe-eua-basico',
     tipo: 'exportacao',
@@ -752,6 +755,8 @@ export const COMEX_SCENARIOS = [
   },
 ];
 
+export const COMEX_SCENARIOS = [...BASE_COMEX_SCENARIOS, ...CASOS_OPERACIONAIS_REAIS, ...CASOS_REAIS];
+
 export function getScenariosByDifficulty(difficulty) {
   const normalized = String(difficulty || '').toLowerCase();
   return COMEX_SCENARIOS.filter(scenario => scenario.dificuldade === normalized);
@@ -767,3 +772,4 @@ export function getScenarioByDifficulty(difficulty, index = 0) {
   const safeIndex = Math.abs(Number(index) || 0) % scenarios.length;
   return scenarios[safeIndex];
 }
+

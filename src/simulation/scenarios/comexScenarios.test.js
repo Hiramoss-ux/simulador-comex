@@ -26,9 +26,9 @@ describe('COMEX offline scenarios', () => {
     const ids = COMEX_SCENARIOS.map(scenario => scenario.id);
     expect(new Set(ids).size).toBe(ids.length);
 
-    expect(getScenariosByDifficulty('basico')).toHaveLength(4);
-    expect(getScenariosByDifficulty('intermediario')).toHaveLength(4);
-    expect(getScenariosByDifficulty('avancado')).toHaveLength(4);
+    expect(getScenariosByDifficulty('basico').length).toBeGreaterThanOrEqual(4);
+    expect(getScenariosByDifficulty('intermediario').length).toBeGreaterThanOrEqual(4);
+    expect(getScenariosByDifficulty('avancado').length).toBeGreaterThanOrEqual(4);
   });
 
   it('keeps every scenario operationally complete', () => {

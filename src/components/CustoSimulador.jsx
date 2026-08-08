@@ -4,11 +4,20 @@ import { moedas } from '../data/comexReferenceData';
 import { ICMS_PADRAO, TAXA_SISCOMEX_FIXA } from '../data/declarationSamples';
 import { getFullNCMList } from '../utils/useNCMList';
 import NCMCombobox from './NCMCombobox';
+import {
+  REGIMES_PIS_COFINS,
+  calcularTributosImportacao,
+  getRegimePisCofins,
+  sugerirRegimePisCofins,
+} from '../services/importTaxService';
+
+const REGIME_AUTOMATICO = 'auto';
 
 export default function CustoSimulador() {
   const [form, setForm] = useState({
     ncm: '', moeda: 'USD', valorFOB: '', valorFrete: '',
     valorSeguro: '', icmsUF: ICMS_PADRAO.toString(),
+    regimePisCofins: REGIME_AUTOMATICO,
   });
 
   const update = (f, v) => setForm(prev => ({ ...prev, [f]: v }));
@@ -29,25 +38,39 @@ export default function CustoSimulador() {
     const cifBRL = cif * taxa;
     const aliqII = ncmData?.tec || 0;
     const aliqIPI = ncmData?.ipi || 0;
-    const aliqPIS = ncmData?.pis || 2.10;
-    const aliqCOFINS = ncmData?.cofins || 9.65;
 
-    const ii = cifBRL * (aliqII / 100);
-    const ipi = (cifBRL + ii) * (aliqIPI / 100);
-    const pis = cifBRL * (aliqPIS / 100);
-    const cofins = cifBRL * (aliqCOFINS / 100);
-    const baseICMS = (cifBRL + ii + ipi + pis + cofins) / (1 - icmsRate / 100);
-    const icms = baseICMS * (icmsRate / 100);
-    const taxaSiscomex = TAXA_SISCOMEX_FIXA;
-    const totalTributos = ii + ipi + pis + cofins + icms + taxaSiscomex;
-    const custoTotal = cifBRL + totalTributos;
-    const percTributos = cifBRL > 0 ? (totalTributos / cifBRL * 100) : 0;
+    const regimeSugerido = sugerirRegimePisCofins(form.ncm);
+    const regimeAplicado = form.regimePisCofins === REGIME_AUTOMATICO ? regimeSugerido : form.regimePisCofins;
+
+    const tributos = calcularTributosImportacao({
+      valorAduaneiroBRL: cifBRL,
+      aliqII,
+      aliqIPI,
+      regimePisCofins: regimeAplicado,
+      icmsRate,
+      taxaSiscomex: TAXA_SISCOMEX_FIXA,
+    });
+
+    const percTributos = cifBRL > 0 ? (tributos.totalTributos / cifBRL * 100) : 0;
 
     return {
       fob, frete, seguro, cif, cifBRL, taxa,
-      aliqII, aliqIPI, aliqPIS, aliqCOFINS,
-      ii, ipi, pis, cofins, icms, icmsRate,
-      taxaSiscomex, totalTributos, custoTotal, percTributos,
+      aliqII, aliqIPI,
+      aliqPIS: tributos.aliqPIS,
+      aliqCOFINS: tributos.aliqCOFINS,
+      ii: tributos.ii,
+      ipi: tributos.ipi,
+      pis: tributos.pis,
+      cofins: tributos.cofins,
+      icms: tributos.icms,
+      icmsRate: tributos.icmsRate,
+      taxaSiscomex: tributos.taxaSiscomex,
+      totalTributos: tributos.totalTributos,
+      custoTotal: tributos.custoTotal,
+      percTributos,
+      regimeAplicado,
+      regimeSugerido,
+      fundamentoPisCofins: tributos.fundamentoPisCofins,
       ncmDesc: ncmData?.desc || 'NCM não selecionada',
     };
   }, [form, ncmOptions]);
@@ -71,7 +94,7 @@ export default function CustoSimulador() {
         <div className="gov-card">
           <div className="gov-card-header">
             <h3><Calculator size={16} style={{ marginRight: 6 }} /> Dados da Operação</h3>
-            <button className="gov-btn gov-btn-sm gov-btn-secondary" onClick={() => setForm({ ncm: '', moeda: 'USD', valorFOB: '', valorFrete: '', valorSeguro: '', icmsUF: ICMS_PADRAO.toString() })}>
+            <button className="gov-btn gov-btn-sm gov-btn-secondary" onClick={() => setForm({ ncm: '', moeda: 'USD', valorFOB: '', valorFrete: '', valorSeguro: '', icmsUF: ICMS_PADRAO.toString(), regimePisCofins: REGIME_AUTOMATICO })}>
               <RefreshCw size={12} /> Limpar
             </button>
           </div>
@@ -110,6 +133,20 @@ export default function CustoSimulador() {
               <label className="gov-label">Alíquota ICMS do Estado (%)</label>
               <input type="number" className="gov-input" value={form.icmsUF} onChange={e => update('icmsUF', e.target.value)} />
               <div className="gov-field-hint">Padrão: 18% (verificar alíquota do estado de destino)</div>
+            </div>
+            <div className="gov-field">
+              <label className="gov-label">Regime de PIS/COFINS-Importação</label>
+              <select className="gov-input" value={form.regimePisCofins} onChange={e => update('regimePisCofins', e.target.value)}>
+                <option value={REGIME_AUTOMATICO}>Automático pela NCM</option>
+                {Object.values(REGIMES_PIS_COFINS).map(regime => (
+                  <option key={regime.id} value={regime.id}>{regime.rotulo}</option>
+                ))}
+              </select>
+              <div className="gov-field-hint">
+                {result?.regimeAplicado
+                  ? getRegimePisCofins(result.regimeAplicado).fundamento
+                  : 'Frutas e hortaliças dos capítulos 7 e 8 da TIPI têm alíquotas reduzidas.'}
+              </div>
             </div>
           </div>
         </div>

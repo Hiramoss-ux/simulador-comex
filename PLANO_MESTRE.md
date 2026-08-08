@@ -213,6 +213,76 @@ Atualize esta secao ao fim de toda sessao de trabalho. Escreva:
 - o proximo passo recomendado;
 - o resultado de validacao (`build`, `dev`, testes manuais).
 
+### 2026-08-08 - Planilha de custo, registro contabil, anuentes e anonimizacao geral
+
+Decisao de produto tomada nesta sessao:
+
+- O simulador passa a ser alimentado por material real de rotina (planilha de custo, order sheet, extrato de DUIMP, documentos de anuentes), usado como TEMPLATE do que o analista precisa saber produzir e conferir.
+- Toda identidade real sai do repositorio. Decisao do usuario: retirar tudo que prejudique a anonimidade.
+
+Concluido nesta sessao:
+
+- Criado `src/data/templates/purchaseOrderTemplate.js` com a estrutura real da order sheet: preambulo, tabela de commodities com NCM por linha, periodo de embarque, biblioteca de clausulas de documentos exigidos e remarks, e quatro modalidades de pagamento com o risco de cada uma.
+- Criado `src/services/purchaseOrderTemplateService.js`: monta e confere a Purchase Order. Sao 10 regras de conferencia, entre bloqueantes e atencoes, incluindo NCM por item, free time zerado, banco ausente e clausula de consignacao do BL.
+- Criado `src/data/templates/rubricasCustoImportacao.js` com a taxonomia de 31 rubricas de despesa de importacao, cada uma com criterio de rateio proprio (valor, peso ou quantidade) e marcacao das rubricas de ineficiencia (demurrage, diarias e armazenagem).
+- Criado `src/services/costSheetService.js`: planilha de custo completa, do valor aduaneiro ao CMV por SKU, com rateio de despesa por criterio, tributos por NCM, custo unitario e preco sugerido por margem por dentro.
+- Implementado o nucleo contabil: `REGIMES_APURACAO` (nao cumulativo, cumulativo e Simples) separa tributo creditavel de tributo que vira custo, e `gerarLancamentosContabeis()` devolve as partidas dobradas da nacionalizacao, com credito indo para "Tributos a recuperar" e nao para estoque.
+- Criado `src/data/anuentes/orgaosAnuentes.js` com MAPA, ANVISA, INMETRO, IBAMA, Exercito e Policia Federal: escopo, quando exige, sistema, documentos, fluxo de conferencia, erros comuns e impacto no prazo. MAPA e ANVISA vem de operacao real observada; os demais sao base regulatoria geral e estao marcados com `baseReal: false`.
+- Anonimizacao geral aplicada: razoes sociais, CNPJ, numeros de DUIMP, conhecimento, container, navio e nomes de fornecedores foram substituidos por equivalentes ficticios em `casosOperacionaisReais.js` (antes `policoRealScenarios.js`), `estudosCaso.js`, `CenariosModule.jsx` e nos documentos de PI.
+- Criado `src/anonimizacao.test.js`: guarda que varre todos os fontes do projeto, inclusive arquivos futuros, e falha se alguem reintroduzir razao social real, CNPJ, numero de DUIMP, conhecimento, container ou matricula e nome de servidor publico.
+
+Parcial / ainda pendente:
+
+- Falta a interface: aba de gerador de custos, aba de treino por anuente e tela de lancamentos contabeis. Os motores estao prontos e testados, mas ainda nao tem tela.
+- A soma das despesas visiveis na planilha de referencia fecha R$ 22.673,99, enquanto o documento exibe R$ 32.673,99. Diferenca de exatamente R$ 10.000,00 a confirmar com o usuario antes de usar como gabarito.
+- Divergencias de cadastro observadas no material real, a confirmar: descricao de granulometria diferente entre controle interno e DUIMP; condicao de venda declarada em um porto e despacho em outro.
+
+Proximo passo recomendado:
+
+- Construir a aba de gerador de custos ligada a `costSheetService`, com tabela de rubricas, seletor de regime de apuracao e painel de lancamentos contabeis.
+
+Validacao desta sessao:
+
+- `npx vitest run`: 28 arquivos, 176 testes.
+- Teste de ouro da order sheet fecha 3.599 cartons e USD 120.518,48.
+- Teste de ouro da planilha de custo fecha USD 134.979,70 de subtotal.
+- Guarda de anonimizacao passa com zero vazamentos.
+
+### 2026-08-08 - Motor de tributos com regime reduzido e primeiro caso real com documento de origem
+
+Contexto de recuperacao:
+
+- A pasta local do projeto sumiu do PC. O codigo foi restaurado do repositorio privado `Hiramoss-ux/simulador-comex` direto na pasta de trabalho, via `git init` + `fetch` + `checkout -B main origin/main`, sem apagar arquivos que ja estavam no diretorio.
+- Atualizar a linha antiga do Status rapido que dizia "Repositorio git: nao detectado nesta pasta": hoje existe repositorio e ele e a fonte de recuperacao.
+
+Concluido nesta sessao:
+
+- Criado `src/services/importTaxService.js`: motor puro de tributos de importacao, extraido de `CustoSimulador.jsx`, com suporte a regime de PIS/COFINS. Calcula II, IPI, PIS, COFINS, ICMS por dentro, taxa Siscomex e AFRMM.
+- Implementado o regime `reducao-hortifruti` (Lei 10.865/04, art. 8o, par. 12, inc. X) para produtos dos capitulos 7 e 8 da TIPI, com `sugerirRegimePisCofins()` propondo o regime pela NCM.
+- Criado `src/services/importTaxService.test.js` com teste de ouro: os numeros sao conferidos contra o extrato de uma DUIMP real desembaracada.
+- Bug de calculo corrigido: o simulador aplicava PIS/COFINS cheios para toda NCM. Para castanhas, frutas secas e temperos (a linha inteira de produtos da operacao real) isso superestimava o tributo federal em cerca de dez vezes. Na operacao conferida a diferenca foi de R$ 71.115,66 em um unico contrato.
+- `CustoSimulador.jsx` passou a usar o motor novo e ganhou seletor de regime de PIS/COFINS com modo automatico pela NCM e exibicao do fundamento legal.
+- Criado `src/data/casosReais/casoAmendoaCanalVermelho.js`: primeiro caso real montado a partir dos documentos de origem (extrato de DUIMP, BL, invoice, cambio, numerario, GLME e e-mails), com linha do tempo hora a hora, tributos reais, licoes e quiz.
+- Criado `src/simulation/scenarios/casosReais.js` como adaptador de casos reais para o formato de cenario, mais `casosReais.test.js`.
+- Anonimizacao aplicada no caso novo: razoes sociais, CNPJ, numeros de DUIMP/BL/container, navio e nomes de servidores publicos foram substituidos ou removidos. Valores, aliquotas, pesos, datas e a sequencia operacional foram preservados. Ha teste que falha se um identificador real vazar.
+
+Parcial / ainda pendente:
+
+- Existem duas abordagens convivendo para caso real: `policoRealScenarios.js` (criado em sessao paralela, com nomes e CNPJ reais) e `casosReais.js` (anonimizado). Decidir qual vira padrao antes de qualquer demo externa ou uso no dossie de PI.
+- Os outros tres casos ja mapeados no Notion (tamaras com canal vermelho do MAPA, pistache com DTA e EAD, nozes rodoviarias do Chile) ainda nao viraram caso real com documento de origem.
+- A linha do tempo do caso real ainda nao e renderizada na tela de cenarios; hoje ela chega como lista de eventos.
+
+Proximo passo recomendado:
+
+- Decidir entre caso real nominal e caso real anonimizado, unificar os dois modulos no padrao escolhido e so entao ampliar a biblioteca com os demais contratos.
+
+Validacao desta sessao:
+
+- `npm run health` OK apos a restauracao: doctor 50/50, 136 testes, build, smoke HTTP e checklist final.
+- `npx vitest run` OK ao final: 25 arquivos, 153 testes.
+- `npm run build` OK.
+- Verificacao no app rodando: o motor reproduziu o total federal da DUIMP real (R$ 68.579,94) e a biblioteca passou a listar 17 cenarios, sendo 5 marcados como caso real.
+
 ### 2026-05-18 - Prints do app, Aula 0 e correcao de primeira execucao
 
 Concluido nesta sessao:

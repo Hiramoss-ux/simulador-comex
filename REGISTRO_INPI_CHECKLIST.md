@@ -2,15 +2,15 @@
 
 Projeto: **Simulador COMEX**
 
-Data do marco privado no GitHub: **7 de junho de 2026**
+Data do marco privado no GitHub: **8 de agosto de 2026**
 
 Repositorio privado: <https://github.com/Hiramoss-ux/simulador-comex>
 
 ## Marco tecnico
 
 - Branch principal: `main`
-- Commit de marco: `7b3cc7a` (`Split COMEX reference data modules`)
-- Tag de marco recomendada: `v1.0-marco-pi-2026-06-07`
+- Commit de marco: `main` (incluindo bancada DUIMP, 36 aulas e casos reais anonimizados)
+- Tag de marco recomendada: `v1.0-marco-pi-2026-08-08`
 - Arquivo de aviso interno: `PROPRIEDADE_INTELECTUAL.md`
 - Codigo-fonte versionado sem `node_modules`, `dist`, `release`, logs e artefatos temporarios.
 
@@ -35,11 +35,11 @@ Repositorio privado: <https://github.com/Hiramoss-ux/simulador-comex>
 
 Use como material de base o snapshot de codigo gerado a partir do Git:
 
-`release/simulador-comex-source-snapshot-2026-06-07.zip`
+`release/simulador-comex-source-snapshot-2026-08-08.zip`
 
 SHA-256 do snapshot:
 
-`A22590B19E3EC51AB6080278A385510C09FE75F5B0021651DF26194A7F4D1D8C`
+`1432A4EE74F5422D2B902B42450C90689D12A44AC2DD5D0F4E25A7353908836E`
 
 Guarde esse arquivo em local seguro. O INPI informa que o titular deve manter sob sua guarda o objeto tecnico usado para gerar o hash.
 

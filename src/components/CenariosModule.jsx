@@ -456,6 +456,11 @@ export default function CenariosModule({
                         {item.tipo === 'exportacao' ? 'Exportação' : 'Importação'}
                       </span>
                       <span className="gov-badge gov-badge-neutral">{item.dificuldade}</span>
+                      {item.origemReal && (
+                        <span className="gov-badge gov-badge-success" title={item.origemReal}>
+                          Caso real
+                        </span>
+                      )}
                     </div>
                     <strong style={{ display: 'block', color: '#071D41', fontSize: 13, lineHeight: 1.35 }}>{item.titulo}</strong>
                     <span style={{ display: 'block', color: '#555', fontSize: 12, marginTop: 6, lineHeight: 1.45 }}>
@@ -629,6 +634,11 @@ export default function CenariosModule({
                 </div>
                 <h3 style={{ fontSize: 22, fontWeight: 800 }}>{cenario.titulo}</h3>
                 <p style={{ marginTop: 8, color: '#555', lineHeight: 1.5 }}>{cenario.descricao}</p>
+                {cenario.origemReal && (
+                  <p style={{ marginTop: 6, color: '#168821', fontSize: 13, fontWeight: 700 }}>
+                    📍 Origem real: {cenario.origemReal}
+                  </p>
+                )}
                 {cenario.campanhaOffline && (
                   <p style={{ marginTop: 8, color: '#1351B4', fontSize: 13, lineHeight: 1.5, fontWeight: 700 }}>
                     {cenario.campanhaOffline.titulo}: {cenario.campanhaOffline.criterioSucesso}
