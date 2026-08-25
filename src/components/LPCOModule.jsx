@@ -1,66 +1,128 @@
-import React, { useState } from 'react';
-import { ShieldAlert, FileCheck, Search, Plus, Filter, AlertTriangle, Building, X, Check, FileText } from 'lucide-react';
-import { orgaosAnuentes, modelosLPCO, sampleLPCOs, gerarNumeroLPCO } from '../data/lpco';
+import React, { useCallback, useMemo, useState } from 'react';
+import {
+  ShieldAlert, Building, FileText, Plus, Check, X, AlertTriangle, Clock,
+  Send, Gavel, Link2, History, Search, ArrowRight,
+} from 'lucide-react';
+import {
+  CATALOGO_EXIGENCIAS,
+  MODELOS_LPCO,
+  MOMENTOS_ANUENCIA,
+  STATUS_LPCO,
+  STATUS_LPCO_INFO,
+  avaliarTratamentoAdministrativo,
+  cancelar,
+  contarExigenciasAbertas,
+  criarPedidoLPCO,
+  cumprirExigencia,
+  deferir,
+  getModeloLPCO,
+  iniciarAnalise,
+  indeferir,
+  listarExigenciasPossiveis,
+  registrarExigencia,
+  rotularCampo,
+  submeterPedido,
+  sugerirModelosPorNCM,
+  validarPedido,
+  vincularDeclaracao,
+} from '../services/lpcoService';
+import { ORGAOS_ANUENTES, getOrgaoAnuente, sugerirAnuentesPorNCM } from '../data/anuentes/orgaosAnuentes';
 
-export default function LPCOModule({ activeEmpresa, activeOperation, saveDocument, addOperationEvent }) {
-  const [tab, setTab] = useState('lista');
-  const [lpcos, setLpcos] = useState([...sampleLPCOs]);
-  const [showNovo, setShowNovo] = useState(false);
-  const [novoLPCO, setNovoLPCO] = useState({
-    modeloId: '', mercadoria: '', descDetalhada: '', ncm: '',
+const GRAVIDADE_BADGE = {
+  alta: 'gov-badge-danger',
+  media: 'gov-badge-warning',
+  baixa: 'gov-badge-info',
+};
+
+/** Pedido de partida, coerente com a operação real usada como gabarito do simulador. */
+function pedidoDemonstracao() {
+  const pedido = criarPedidoLPCO({
+    modeloId: 'I-MAPA-VEG',
+    requerente: 'IMPORTADORA MODELO LTDA',
+    cnpjRequerente: '12.345.678/0001-90',
+    dados: {
+      ncm: '0802.12.00',
+      mercadoria: 'Amêndoa sem casca',
+      nomeCientifico: 'Prunus dulcis',
+      paisOrigem: 'US',
+      fabricante: 'California Almond Growers',
+      peso: '20000',
+    },
   });
 
-  const getOrgaoBadgeColor = (orgao) => {
-    const colors = {
-      MAPA: 'gov-badge-success',
-      ANVISA: 'gov-badge-info',
-      SECEX: 'gov-badge-warning',
-      IBAMA: 'gov-badge-success',
-      EXERCITO: 'gov-badge-danger',
-    };
-    return colors[orgao] || 'gov-badge-neutral';
-  };
+  return iniciarAnalise(submeterPedido(pedido));
+}
 
-  const getStatusBadgeColor = (status) => {
-    if (status === 'DEFERIDO') return 'gov-badge-success';
-    if (status === 'INDEFERIDO') return 'gov-badge-danger';
-    if (status === 'EM_ANALISE') return 'gov-badge-warning';
-    return 'gov-badge-neutral';
-  };
+function BadgeStatus({ status }) {
+  const info = STATUS_LPCO_INFO[status] || STATUS_LPCO_INFO.RASCUNHO;
+  return <span className={`gov-badge ${info.badge}`}>{info.label}</span>;
+}
 
-  const solicitarLPCO = () => {
-    const modelo = modelosLPCO.find(m => m.id === novoLPCO.modeloId);
-    if (!modelo) return;
+export default function LPCOModule({ activeEmpresa, activeOperation, saveDocument, addOperationEvent, navigateTo }) {
+  const [tab, setTab] = useState('pedidos');
+  const [pedidos, setPedidos] = useState(() => [pedidoDemonstracao()]);
+  const [selecionadoNumero, setSelecionadoNumero] = useState(null);
+  const [showNovo, setShowNovo] = useState(false);
+  const [respostaExigencia, setRespostaExigencia] = useState({});
+  const [buscaNCM, setBuscaNCM] = useState('');
+  const [orgaoAberto, setOrgaoAberto] = useState('mapa');
 
-    const novo = {
-      numero: gerarNumeroLPCO(modelo.orgao),
-      modelo: modelo.id,
-      nome: modelo.nome,
-      orgao: modelo.orgao,
-      operacao: modelo.operacao,
-      dataRegistro: new Date().toISOString().slice(0, 10),
-      status: 'EM_ANALISE',
-      empresa: activeEmpresa?.razaoSocial || 'Empresa do Simulador',
-      mercadoria: novoLPCO.mercadoria + (novoLPCO.ncm ? ` (NCM ${novoLPCO.ncm})` : ''),
-      vinculo: null,
-    };
+  const [novo, setNovo] = useState({ modeloId: '', dados: {} });
 
-    setLpcos(prev => [novo, ...prev]);
-    saveDocument?.('lpco', novo, { append: true });
-    addOperationEvent?.({
-      tipo: 'LPCO',
-      descricao: `Solicitação LPCO ${novo.numero} criada para ${novo.empresa}.`,
+  const selecionado = useMemo(
+    () => pedidos.find(pedido => pedido.numero === selecionadoNumero) || pedidos[0] || null,
+    [pedidos, selecionadoNumero],
+  );
+
+  const tratamento = useMemo(() => avaliarTratamentoAdministrativo(pedidos), [pedidos]);
+
+  const modeloNovo = useMemo(() => getModeloLPCO(novo.modeloId), [novo.modeloId]);
+
+  const sugestoesNCM = useMemo(() => {
+    if (!buscaNCM.trim()) return [];
+    return sugerirModelosPorNCM(buscaNCM, sugerirAnuentesPorNCM);
+  }, [buscaNCM]);
+
+  const aplicar = useCallback((transformar, descricaoEvento) => {
+    if (!selecionado) return;
+
+    setPedidos(prev => prev.map(pedido => (pedido.numero === selecionado.numero ? transformar(pedido) : pedido)));
+
+    if (descricaoEvento) {
+      addOperationEvent?.({ tipo: 'LPCO', descricao: descricaoEvento });
+    }
+  }, [addOperationEvent, selecionado]);
+
+  const criarNovo = () => {
+    const pedido = criarPedidoLPCO({
+      modeloId: novo.modeloId,
+      dados: novo.dados,
+      requerente: activeEmpresa?.razaoSocial || 'Importadora do simulador',
+      cnpjRequerente: activeEmpresa?.cnpj || '',
     });
+
+    if (!pedido) return;
+
+    setPedidos(prev => [pedido, ...prev]);
+    setSelecionadoNumero(pedido.numero);
     setShowNovo(false);
-    setNovoLPCO({ modeloId: '', mercadoria: '', descDetalhada: '', ncm: '' });
+    setNovo({ modeloId: '', dados: {} });
+    saveDocument?.('lpco', pedido, { append: true });
+    addOperationEvent?.({ tipo: 'LPCO', descricao: `Pedido de LPCO ${pedido.numero} criado (${pedido.orgaoSigla}).` });
   };
+
+  const validacaoSelecionado = selecionado ? validarPedido(selecionado) : null;
+  const momento = selecionado ? MOMENTOS_ANUENCIA[selecionado.momento] : null;
+  const orgaoSelecionado = selecionado ? getOrgaoAnuente(selecionado.orgaoId) : null;
 
   return (
     <div className="fade-in">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: '#071D41' }}>Módulo LPCO</h2>
-          <p style={{ fontSize: 13, color: '#888', marginTop: 4 }}>Licenças, Permissões, Certificados e Outros Documentos (Tratamento Administrativo)</p>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: '#071D41' }}>Tratamento Administrativo (LPCO)</h2>
+          <p style={{ fontSize: 13, color: '#888', marginTop: 4 }}>
+            Licenças, Permissões, Certificados e Outros documentos — do pedido à vinculação na declaração
+          </p>
           {activeOperation && (
             <div style={{ fontSize: 12, color: '#555', marginTop: 6 }}>
               Operação vinculada: <strong>{activeOperation.id}</strong>
@@ -68,152 +130,475 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
           )}
         </div>
         <button className="gov-btn gov-btn-primary" onClick={() => setShowNovo(true)}>
-          <Plus size={16} /> Solicitar LPCO
+          <Plus size={16} /> Novo pedido de LPCO
         </button>
       </div>
 
-      <div className="gov-alert gov-alert-warning" style={{ marginBottom: 16 }}>
-        <AlertTriangle size={16} />
-        <span>O tratamento administrativo verifica se a mercadoria possui restrições ou controle por <strong>Órgãos Anuentes</strong>. A obtenção do LPCO (se exigido) é <strong>obrigatória</strong> antes do registro ou desembaraço da declaração.</span>
+      <div className={`gov-alert ${tratamento.liberado ? 'gov-alert-success' : 'gov-alert-warning'}`} style={{ marginBottom: 16, alignItems: 'flex-start' }}>
+        {tratamento.liberado ? <Check size={16} /> : <AlertTriangle size={16} />}
+        <div>
+          <strong>Tratamento administrativo: {tratamento.liberado ? 'liberado' : 'pendente'}</strong>
+          {tratamento.impedimentos.length > 0 && (
+            <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 12, lineHeight: 1.6 }}>
+              {tratamento.impedimentos.map((item, i) => <li key={i}>{item}</li>)}
+            </ul>
+          )}
+          {tratamento.observacoes.length > 0 && (
+            <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 12, lineHeight: 1.6, color: '#666' }}>
+              {tratamento.observacoes.map((item, i) => <li key={i}>{item}</li>)}
+            </ul>
+          )}
+        </div>
       </div>
 
       <div className="gov-tabs" style={{ marginBottom: 16 }}>
-        <button className={`gov-tab ${tab === 'lista' ? 'active' : ''}`} onClick={() => setTab('lista')}>
-          <FileCheck size={16} /> Meus LPCOs
+        <button className={`gov-tab ${tab === 'pedidos' ? 'active' : ''}`} onClick={() => setTab('pedidos')}>
+          <FileText size={16} /> Meus pedidos
         </button>
         <button className={`gov-tab ${tab === 'orgaos' ? 'active' : ''}`} onClick={() => setTab('orgaos')}>
-          <Building size={16} /> Órgãos Anuentes
+          <Building size={16} /> Órgãos anuentes
         </button>
-        <button className={`gov-tab ${tab === 'modelos' ? 'active' : ''}`} onClick={() => setTab('modelos')}>
-          <FileText size={16} /> Modelos de LPCO
+        <button className={`gov-tab ${tab === 'ncm' ? 'active' : ''}`} onClick={() => setTab('ncm')}>
+          <Search size={16} /> Quem anui esta NCM?
         </button>
       </div>
 
-      {tab === 'lista' && (
-        <div className="gov-card">
-          <table className="gov-table">
-            <thead>
-              <tr>
-                <th>Nº LPCO</th>
-                <th>Órgão</th>
-                <th>Operação</th>
-                <th>Documento</th>
-                <th>Mercadoria</th>
-                <th>DataRegistro</th>
-                <th>Situação</th>
-              </tr>
-            </thead>
-            <tbody>
-              {lpcos.map((l, i) => (
-                <tr key={i}>
-                  <td style={{ fontWeight: 600, fontFamily: 'monospace', color: '#1351B4' }}>{l.numero}</td>
-                  <td><span className={`gov-badge ${getOrgaoBadgeColor(l.orgao)}`}>{l.orgao}</span></td>
-                  <td>{l.operacao}</td>
-                  <td style={{ fontSize: 12 }}>{l.nome}</td>
-                  <td style={{ fontSize: 12 }}>{l.mercadoria}</td>
-                  <td>{new Date(l.dataRegistro).toLocaleDateString('pt-BR')}</td>
-                  <td><span className={`gov-badge ${getStatusBadgeColor(l.status)}`}>{l.status}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {tab === 'pedidos' && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(230px, 300px) 1fr', gap: 16, alignItems: 'start' }}>
+          <div className="gov-card" style={{ padding: 12 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#555', marginBottom: 8 }}>
+              PEDIDOS ({pedidos.length})
+            </div>
+            {pedidos.map(pedido => {
+              const ativo = selecionado?.numero === pedido.numero;
+              const abertas = contarExigenciasAbertas(pedido);
+
+              return (
+                <button
+                  key={pedido.numero}
+                  type="button"
+                  onClick={() => setSelecionadoNumero(pedido.numero)}
+                  style={{
+                    display: 'block', width: '100%', textAlign: 'left', padding: 10, marginBottom: 6,
+                    borderRadius: 8, cursor: 'pointer',
+                    border: ativo ? '2px solid #1351B4' : '1px solid #E0E0E0',
+                    background: ativo ? '#F0F6FF' : '#fff',
+                  }}
+                >
+                  <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 12, color: '#1351B4' }}>{pedido.numero}</div>
+                  <div style={{ fontSize: 11, color: '#555', margin: '3px 0' }}>{pedido.modeloNome}</div>
+                  <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                    <BadgeStatus status={pedido.status} />
+                    {abertas > 0 && (
+                      <span className="gov-badge gov-badge-danger" style={{ fontSize: 10 }}>{abertas} exigência(s)</span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {selecionado ? (
+            <div>
+              <div className="gov-card" style={{ padding: 16, marginBottom: 12 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+                  <div>
+                    <div style={{ fontFamily: 'monospace', fontSize: 16, fontWeight: 800, color: '#1351B4' }}>{selecionado.numero}</div>
+                    <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>
+                      {selecionado.orgaoSigla} · {selecionado.modeloNome}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <BadgeStatus status={selecionado.status} />
+                    <div style={{ fontSize: 11, color: '#666', marginTop: 4 }}>
+                      <Clock size={11} /> Prazo estimado: {selecionado.prazoEstimadoDias} dias
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ fontSize: 12, color: '#555', lineHeight: 1.6 }}>
+                  {STATUS_LPCO_INFO[selecionado.status]?.descricao}
+                </div>
+
+                {momento && (
+                  <div className={`gov-alert ${momento.id === 'PREVIA_EMBARQUE' ? 'gov-alert-warning' : 'gov-alert-info'}`} style={{ marginTop: 12, alignItems: 'flex-start' }}>
+                    <AlertTriangle size={16} />
+                    <div>
+                      <strong>{momento.label}.</strong> {momento.descricao}
+                      <div style={{ fontSize: 11, marginTop: 4, lineHeight: 1.6 }}>{momento.alerta}</div>
+                    </div>
+                  </div>
+                )}
+
+                {validacaoSelecionado && !validacaoSelecionado.valido && (
+                  <div className="gov-alert gov-alert-danger" style={{ marginTop: 12, alignItems: 'flex-start' }}>
+                    <X size={16} />
+                    <div>
+                      <strong>Pedido incompleto para o {selecionado.orgaoSigla}:</strong>
+                      <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 12, lineHeight: 1.6 }}>
+                        {validacaoSelecionado.pendencias.map((item, i) => <li key={i}>{item}</li>)}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+
+                {selecionado.erroSubmissao && (
+                  <div className="gov-alert gov-alert-danger" style={{ marginTop: 12 }}>
+                    <X size={16} />
+                    <span>O órgão não aceita o pedido enquanto houver campo obrigatório em branco.</span>
+                  </div>
+                )}
+
+                {selecionado.erroTransicao && (
+                  <div className="gov-alert gov-alert-danger" style={{ marginTop: 12 }}>
+                    <X size={16} />
+                    <span>{selecionado.erroTransicao}</span>
+                  </div>
+                )}
+
+                {selecionado.motivoIndeferimento && (
+                  <div className="gov-alert gov-alert-danger" style={{ marginTop: 12 }}>
+                    <Gavel size={16} />
+                    <span><strong>Motivo do indeferimento:</strong> {selecionado.motivoIndeferimento}</span>
+                  </div>
+                )}
+
+                {selecionado.declaracaoVinculada && (
+                  <div className="gov-alert gov-alert-success" style={{ marginTop: 12 }}>
+                    <Link2 size={16} />
+                    <span>Vinculado à declaração <strong>{selecionado.declaracaoVinculada}</strong>. Válido até {selecionado.validoAte}.</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="gov-card" style={{ padding: 16, marginBottom: 12 }}>
+                <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 10, color: '#071D41' }}>Ações</div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button className="gov-btn gov-btn-primary gov-btn-sm"
+                    disabled={selecionado.status !== STATUS_LPCO.RASCUNHO}
+                    onClick={() => aplicar(submeterPedido, `Pedido ${selecionado.numero} submetido ao ${selecionado.orgaoSigla}.`)}>
+                    <Send size={14} /> Submeter ao órgão
+                  </button>
+
+                  <button className="gov-btn gov-btn-outline gov-btn-sm"
+                    disabled={selecionado.status !== STATUS_LPCO.PARA_ANALISE}
+                    onClick={() => aplicar(iniciarAnalise, `Pedido ${selecionado.numero} em análise.`)}>
+                    Iniciar análise
+                  </button>
+
+                  <button className="gov-btn gov-btn-success gov-btn-sm"
+                    disabled={![STATUS_LPCO.EM_ANALISE].includes(selecionado.status)}
+                    onClick={() => aplicar(deferir, `LPCO ${selecionado.numero} deferido pelo ${selecionado.orgaoSigla}.`)}>
+                    <Check size={14} /> Deferir
+                  </button>
+
+                  <button className="gov-btn gov-btn-danger gov-btn-sm"
+                    disabled={![STATUS_LPCO.EM_ANALISE, STATUS_LPCO.EXIGENCIA].includes(selecionado.status)}
+                    onClick={() => aplicar(
+                      pedido => indeferir(pedido, 'Exigência não cumprida no prazo do órgão.'),
+                      `LPCO ${selecionado.numero} indeferido.`,
+                    )}>
+                    <Gavel size={14} /> Indeferir
+                  </button>
+
+                  <button className="gov-btn gov-btn-outline gov-btn-sm"
+                    disabled={selecionado.status !== STATUS_LPCO.DEFERIDO || Boolean(selecionado.declaracaoVinculada)}
+                    onClick={() => aplicar(
+                      pedido => vincularDeclaracao(pedido, activeOperation?.documentos?.duimp?.numero || '25BR00001234567'),
+                      `LPCO ${selecionado.numero} vinculado à declaração.`,
+                    )}>
+                    <Link2 size={14} /> Vincular à declaração
+                  </button>
+
+                  <button className="gov-btn gov-btn-secondary gov-btn-sm"
+                    disabled={[STATUS_LPCO.DEFERIDO, STATUS_LPCO.INDEFERIDO, STATUS_LPCO.CANCELADO].includes(selecionado.status)}
+                    onClick={() => aplicar(pedido => cancelar(pedido, ''), `LPCO ${selecionado.numero} cancelado.`)}>
+                    Cancelar
+                  </button>
+                </div>
+
+                <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #EEE' }}>
+                  <div style={{ fontSize: 11, color: '#888', marginBottom: 6 }}>
+                    Abrir exigência típica do {selecionado.orgaoSigla} para treinar o cumprimento:
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {listarExigenciasPossiveis(selecionado.orgaoId).map(exigencia => {
+                      const jaAberta = selecionado.exigencias.some(item => item.id === exigencia.id);
+
+                      return (
+                        <button key={exigencia.id} className="gov-btn gov-btn-secondary gov-btn-sm"
+                          style={{ textAlign: 'left', justifyContent: 'flex-start', height: 'auto', padding: '8px 10px', whiteSpace: 'normal' }}
+                          disabled={jaAberta || [STATUS_LPCO.DEFERIDO, STATUS_LPCO.INDEFERIDO, STATUS_LPCO.CANCELADO].includes(selecionado.status)}
+                          onClick={() => aplicar(
+                            pedido => registrarExigencia(pedido, exigencia),
+                            `Exigência aberta no LPCO ${selecionado.numero}.`,
+                          )}>
+                          <span className={`gov-badge ${GRAVIDADE_BADGE[exigencia.gravidade]}`}
+                            style={{ fontSize: 9, marginRight: 6, flexShrink: 0, whiteSpace: 'nowrap' }}>
+                            {exigencia.gravidade}
+                          </span>
+                          <span style={{ fontSize: 11, lineHeight: 1.5 }}>{exigencia.texto}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {selecionado.exigencias.length > 0 && (
+                <div className="gov-card" style={{ padding: 16, marginBottom: 12 }}>
+                  <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 10, color: '#071D41' }}>
+                    Exigências ({contarExigenciasAbertas(selecionado)} em aberto)
+                  </div>
+
+                  {selecionado.exigencias.map(exigencia => (
+                    <div key={exigencia.id} style={{
+                      padding: 10, borderRadius: 8, marginBottom: 8,
+                      background: exigencia.cumpridaEm ? '#F0FDF4' : '#FFFBEB',
+                      border: `1px solid ${exigencia.cumpridaEm ? '#BBF7D0' : '#FDE68A'}`,
+                    }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
+                        <div style={{ fontSize: 12, lineHeight: 1.6, color: '#333' }}>{exigencia.texto}</div>
+                        <span className={`gov-badge ${exigencia.cumpridaEm ? 'gov-badge-success' : GRAVIDADE_BADGE[exigencia.gravidade]}`} style={{ fontSize: 10, flexShrink: 0 }}>
+                          {exigencia.cumpridaEm ? 'cumprida' : `${exigencia.prazoDias}d`}
+                        </span>
+                      </div>
+
+                      {exigencia.cumpridaEm ? (
+                        <div style={{ fontSize: 11, color: '#166534', marginTop: 6 }}>
+                          Resposta: {exigencia.respostaRequerente || 'sem detalhamento'}
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+                          <input
+                            className="gov-input"
+                            style={{ fontSize: 12 }}
+                            placeholder="Descreva o que foi apresentado ao órgão…"
+                            value={respostaExigencia[exigencia.id] || ''}
+                            onChange={e => setRespostaExigencia(prev => ({ ...prev, [exigencia.id]: e.target.value }))}
+                          />
+                          <button className="gov-btn gov-btn-success gov-btn-sm" style={{ flexShrink: 0 }}
+                            onClick={() => {
+                              aplicar(
+                                pedido => cumprirExigencia(pedido, exigencia.id, respostaExigencia[exigencia.id] || ''),
+                                `Exigência respondida no LPCO ${selecionado.numero}.`,
+                              );
+                              setRespostaExigencia(prev => ({ ...prev, [exigencia.id]: '' }));
+                            }}>
+                            <Check size={14} /> Cumprir
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {orgaoSelecionado && (
+                <div className="gov-card" style={{ padding: 16, marginBottom: 12 }}>
+                  <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 10, color: '#071D41' }}>
+                    Documentos exigidos pelo {orgaoSelecionado.sigla}
+                  </div>
+                  {orgaoSelecionado.documentos.map(documento => (
+                    <div key={documento.id} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '6px 0', borderBottom: '1px solid #F5F5F5' }}>
+                      <span className={`gov-badge ${documento.obrigatorio ? 'gov-badge-danger' : 'gov-badge-neutral'}`} style={{ fontSize: 9, flexShrink: 0 }}>
+                        {documento.obrigatorio ? 'obrigatório' : 'condicional'}
+                      </span>
+                      <div>
+                        <div style={{ fontSize: 12, fontWeight: 600, color: '#333' }}>{documento.nome}</div>
+                        <div style={{ fontSize: 11, color: '#666', lineHeight: 1.5 }}>{documento.atencao}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="gov-card" style={{ padding: 16 }}>
+                <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 10, color: '#071D41' }}>
+                  <History size={14} /> Histórico
+                </div>
+                {[...selecionado.historico].reverse().map((item, i) => (
+                  <div key={i} style={{ display: 'flex', gap: 10, padding: '6px 0', borderBottom: '1px solid #F5F5F5', fontSize: 12 }}>
+                    <span style={{ color: '#888', flexShrink: 0, fontFamily: 'monospace', fontSize: 11 }}>
+                      {new Date(item.data).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                    <span style={{ color: '#333', lineHeight: 1.5 }}>{item.descricao}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="gov-empty-state">Nenhum pedido de LPCO cadastrado.</div>
+          )}
         </div>
       )}
 
       {tab === 'orgaos' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 12 }}>
-          {orgaosAnuentes.map(o => (
-            <div key={o.code} className="gov-card" style={{ padding: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <span style={{ fontSize: 18, fontWeight: 800, color: '#1351B4' }}>{o.code}</span>
+        <div>
+          <div className="gov-tabs" style={{ marginBottom: 12, flexWrap: 'wrap' }}>
+            {ORGAOS_ANUENTES.map(orgao => (
+              <button key={orgao.id} className={`gov-tab ${orgaoAberto === orgao.id ? 'active' : ''}`}
+                onClick={() => setOrgaoAberto(orgao.id)}>
+                {orgao.sigla}
+              </button>
+            ))}
+          </div>
+
+          {(() => {
+            const orgao = getOrgaoAnuente(orgaoAberto);
+            if (!orgao) return null;
+
+            return (
+              <div className="gov-card" style={{ padding: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+                  <div>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: '#1351B4' }}>{orgao.sigla}</div>
+                    <div style={{ fontSize: 12, color: '#666' }}>{orgao.nome}</div>
+                  </div>
+                  <span className={`gov-badge ${orgao.baseReal ? 'gov-badge-success' : 'gov-badge-neutral'}`}>
+                    {orgao.baseReal ? 'com operação real de referência' : 'base de estudo'}
+                  </span>
+                </div>
+
+                <p style={{ fontSize: 12, color: '#555', lineHeight: 1.6 }}><strong>Escopo:</strong> {orgao.escopo}</p>
+                <p style={{ fontSize: 12, color: '#555', lineHeight: 1.6 }}><strong>Quando exige:</strong> {orgao.quandoExige}</p>
+                <p style={{ fontSize: 12, color: '#555', lineHeight: 1.6 }}><strong>Sistema:</strong> {orgao.sistema}</p>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16, marginTop: 14 }}>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 12, marginBottom: 6, color: '#071D41' }}>Fluxo de conferência</div>
+                    <ol style={{ paddingLeft: 18, fontSize: 11, color: '#555', lineHeight: 1.8, margin: 0 }}>
+                      {orgao.fluxoConferencia.map((etapa, i) => <li key={i}>{etapa}</li>)}
+                    </ol>
+                  </div>
+
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 12, marginBottom: 6, color: '#B91C1C' }}>Erros que travam carga</div>
+                    <ul style={{ paddingLeft: 18, fontSize: 11, color: '#555', lineHeight: 1.8, margin: 0 }}>
+                      {orgao.errosComuns.map((erro, i) => <li key={i}>{erro}</li>)}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="gov-alert gov-alert-info" style={{ marginTop: 14 }}>
+                  <Clock size={16} />
+                  <span><strong>Impacto no prazo:</strong> {orgao.impactoPrazo}</span>
+                </div>
               </div>
-              <div style={{ fontWeight: 600, marginBottom: 8, fontSize: 13 }}>{o.nome}</div>
-              <div style={{ fontSize: 12, color: '#555', lineHeight: 1.5 }}>{o.desc}</div>
-            </div>
-          ))}
+            );
+          })()}
         </div>
       )}
 
-      {tab === 'modelos' && (
-        <div className="gov-card">
-          <table className="gov-table">
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Nome do Modelo</th>
-                <th>Órgão Anuente</th>
-                <th>Operação</th>
-                <th>Exige Vistoria</th>
-              </tr>
-            </thead>
-            <tbody>
-              {modelosLPCO.map(m => (
-                <tr key={m.id}>
-                  <td style={{ fontWeight: 600 }}>{m.id}</td>
-                  <td>{m.nome}</td>
-                  <td><span className={`gov-badge ${getOrgaoBadgeColor(m.orgao)}`}>{m.orgao}</span></td>
-                  <td>{m.operacao}</td>
-                  <td>{m.exigeVistoria ? 'Sim' : 'Não'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {tab === 'ncm' && (
+        <div>
+          <div className="gov-card" style={{ padding: 16, marginBottom: 12 }}>
+            <div className="gov-field">
+              <label className="gov-label">NCM da mercadoria</label>
+              <input className="gov-input" placeholder="Ex: 0802.12.00" value={buscaNCM}
+                onChange={e => setBuscaNCM(e.target.value)} />
+              <span className="gov-field-hint">
+                A sugestão parte do capítulo da NCM. É ponto de partida do treino, não resposta oficial:
+                a exigência real vem do tratamento administrativo da NCM no Portal Único.
+              </span>
+            </div>
+          </div>
+
+          {buscaNCM.trim() && (
+            sugestoesNCM.length > 0 ? (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
+                {sugestoesNCM.map(modelo => {
+                  const orgao = getOrgaoAnuente(modelo.orgaoId);
+                  const momentoModelo = MOMENTOS_ANUENCIA[modelo.momento];
+
+                  return (
+                    <div key={modelo.id} className="gov-card" style={{ padding: 16 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
+                        <span style={{ fontSize: 15, fontWeight: 800, color: '#1351B4' }}>{orgao?.sigla}</span>
+                        <span className={`gov-badge ${modelo.momento === 'PREVIA_EMBARQUE' ? 'gov-badge-warning' : 'gov-badge-info'}`} style={{ fontSize: 10 }}>
+                          {momentoModelo?.label}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>{modelo.nome}</div>
+                      <div style={{ fontSize: 11, color: '#666', lineHeight: 1.6 }}>
+                        Prazo estimado: {modelo.prazoEstimadoDias} dias
+                        {modelo.exigeInspecaoFisica && ' · exige inspeção física'}
+                      </div>
+                      <button className="gov-btn gov-btn-outline gov-btn-sm" style={{ marginTop: 10 }}
+                        onClick={() => {
+                          setNovo({ modeloId: modelo.id, dados: { ncm: buscaNCM } });
+                          setShowNovo(true);
+                        }}>
+                        Abrir pedido <ArrowRight size={12} />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="gov-alert gov-alert-info">
+                <Check size={16} />
+                <span>
+                  Nenhum anuente mapeado para o capítulo desta NCM. Isso <strong>não</strong> significa ausência de
+                  tratamento administrativo — confirme no Portal Único antes de concluir.
+                </span>
+              </div>
+            )
+          )}
         </div>
       )}
 
       {showNovo && (
         <div className="gov-modal-overlay" onClick={() => setShowNovo(false)}>
-          <div className="gov-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 600 }}>
+          <div className="gov-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 640 }}>
             <div className="gov-modal-header">
-              <h3>Solicitar LPCO</h3>
-              <button className="gov-modal-close" onClick={() => setShowNovo(false)}>✕</button>
+              <h3>Novo pedido de LPCO</h3>
+              <button className="gov-modal-close" onClick={() => setShowNovo(false)}><X size={16} /></button>
             </div>
             <div className="gov-modal-body">
-              <div className="gov-alert gov-alert-info" style={{ marginBottom: 16 }}>
-                Preencha os dados básicos para requerer o tratamento administrativo.
+              <div className="gov-field">
+                <label className="gov-label gov-label-req">Modelo de LPCO</label>
+                <select className="gov-input" value={novo.modeloId}
+                  onChange={e => setNovo({ modeloId: e.target.value, dados: novo.dados })}>
+                  <option value="">Selecione o modelo adequado…</option>
+                  {MODELOS_LPCO.map(modelo => (
+                    <option key={modelo.id} value={modelo.id}>
+                      {getOrgaoAnuente(modelo.orgaoId)?.sigla} — {modelo.nome}
+                    </option>
+                  ))}
+                </select>
               </div>
-              
-              <div className="gov-form-row cols-1">
-                <div className="gov-field">
-                  <label className="gov-label gov-label-req">Modelo de LPCO</label>
-                  <select className="gov-input" value={novoLPCO.modeloId} onChange={e => setNovoLPCO(p => ({ ...p, modeloId: e.target.value }))}>
-                    <option value="">Selecione o modelo adequado à sua operação...</option>
-                    {modelosLPCO.map(m => (
-                      <option key={m.id} value={m.id}>[{m.operacao.charAt(0)}] {m.orgao} - {m.nome}</option>
+
+              {modeloNovo && (
+                <>
+                  <div className={`gov-alert ${modeloNovo.momento === 'PREVIA_EMBARQUE' ? 'gov-alert-warning' : 'gov-alert-info'}`} style={{ marginBottom: 12, alignItems: 'flex-start' }}>
+                    <AlertTriangle size={16} />
+                    <div>
+                      <strong>{MOMENTOS_ANUENCIA[modeloNovo.momento]?.label}.</strong>{' '}
+                      {MOMENTOS_ANUENCIA[modeloNovo.momento]?.descricao}
+                    </div>
+                  </div>
+
+                  <div style={{ fontSize: 12, fontWeight: 700, color: '#071D41', marginBottom: 8 }}>
+                    Campos exigidos por este órgão
+                  </div>
+
+                  <div className="gov-form-row cols-2">
+                    {modeloNovo.camposObrigatorios.map(campo => (
+                      <div className="gov-field" key={campo}>
+                        <label className="gov-label gov-label-req">{rotularCampo(campo)}</label>
+                        <input className="gov-input" value={novo.dados[campo] || ''}
+                          onChange={e => setNovo(prev => ({ ...prev, dados: { ...prev.dados, [campo]: e.target.value } }))} />
+                      </div>
                     ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="gov-form-row cols-2">
-                <div className="gov-field">
-                  <label className="gov-label gov-label-req">Mercadoria (Resumo)</label>
-                  <input className="gov-input" placeholder="Ex: Carne bovina in natura" 
-                    value={novoLPCO.mercadoria} onChange={e => setNovoLPCO(p => ({ ...p, mercadoria: e.target.value }))} />
-                </div>
-                <div className="gov-field">
-                  <label className="gov-label gov-label-req">NCM</label>
-                  <input className="gov-input" placeholder="Ex: 0201.20.20" 
-                    value={novoLPCO.ncm} onChange={e => setNovoLPCO(p => ({ ...p, ncm: e.target.value }))} />
-                </div>
-              </div>
-
-              <div className="gov-field">
-                <label className="gov-label">Descrição Detalhada e Justificativa</label>
-                <textarea className="gov-input" rows={3} placeholder="Informações adicionais para a análise do órgão anuente..."
-                  value={novoLPCO.descDetalhada} onChange={e => setNovoLPCO(p => ({ ...p, descDetalhada: e.target.value }))} />
-              </div>
-
-              <div className="gov-field">
-                <label className="gov-label">Empresa Solicitante</label>
-                <input className="gov-input" readOnly value={activeEmpresa?.razaoSocial || 'Empresa Padrão (Selecione no Simulador de Empresas)'} style={{ background: '#F8FAFB' }} />
-              </div>
-
+                  </div>
+                </>
+              )}
             </div>
             <div className="gov-modal-footer">
               <button className="gov-btn gov-btn-secondary" onClick={() => setShowNovo(false)}>Cancelar</button>
-              <button className="gov-btn gov-btn-primary" onClick={solicitarLPCO} disabled={!novoLPCO.modeloId || !novoLPCO.mercadoria}>
-                <Check size={16} /> Solicitar LPCO
+              <button className="gov-btn gov-btn-primary" onClick={criarNovo} disabled={!novo.modeloId}>
+                <Check size={16} /> Criar pedido
               </button>
             </div>
           </div>

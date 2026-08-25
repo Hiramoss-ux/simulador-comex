@@ -13,6 +13,7 @@ export const MODULE_DEFINITIONS = {
   di: { label: 'DI Legacy', parent: 'importacao' },
   li: { label: 'Licença de Importação (LI)', parent: 'importacao' },
   lpco: { label: 'Tratamento Admin. (LPCO)' },
+  siscarga: { label: 'Controle de Carga (Siscarga)', parent: 'importacao' },
   regimesCompliance: { label: 'Regimes e Compliance' },
   exigenciasFiscais: { label: 'Exigências Fiscais' },
   logistica: { label: 'Logística Internacional' },
@@ -76,6 +77,7 @@ export const MENU_STRUCTURE = [
       { key: 'li' },
       { key: 'di' },
       { key: 'lpco' },
+      { key: 'siscarga' },
     ],
   },
   {

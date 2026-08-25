@@ -32,6 +32,7 @@ const EmpresasModule      = lazy(() => import('./components/EmpresasModule'));
 const CambioModule        = lazy(() => import('./components/CambioModule'));
 const LogisticaModule     = lazy(() => import('./components/LogisticaModule'));
 const LPCOModule          = lazy(() => import('./components/LPCOModule'));
+const SiscargaModule      = lazy(() => import('./components/SiscargaModule'));
 const LIModule            = lazy(() => import('./components/LIModule'));
 const RegimesComplianceModule = lazy(() => import('./components/RegimesComplianceModule'));
 const ExigenciasFiscaisModule = lazy(() => import('./components/ExigenciasFiscaisModule'));
@@ -88,6 +89,7 @@ const MODULE_COMPONENTS = {
   di: { icon: FileInput, component: DIModule },
   li: { icon: ShieldAlert, component: LIModule },
   lpco: { icon: ShieldAlert, component: LPCOModule },
+  siscarga: { icon: Ship, component: SiscargaModule },
   regimesCompliance: { icon: ShieldAlert, component: RegimesComplianceModule },
   exigenciasFiscais: { icon: ShieldAlert, component: ExigenciasFiscaisModule },
   logistica: { icon: Ship, component: LogisticaModule },
@@ -209,7 +211,7 @@ export default function App() {
     if (key === 'due') {
       ensureOperationType('EXPORTACAO');
     }
-    if (key === 'duimp' || key === 'li' || key === 'di') {
+    if (key === 'duimp' || key === 'li' || key === 'di' || key === 'siscarga') {
       ensureOperationType('IMPORTACAO');
     }
 

@@ -13,6 +13,7 @@ const ARRAY_DOCUMENT_KEYS = [
   'dossiesOperacionais',
   'vistoriasFisicas',
   'missoesImportacao',
+  'ceMercante',
 ];
 
 const SINGLE_DOCUMENT_KEYS = [
