@@ -21,6 +21,7 @@ import { getFullNCMList } from '../utils/useNCMList';
 import { useDuimpState } from '../hooks/useDuimpState';
 import { empresasBrasileiras, empresasEstrangeiras } from '../data/empresas';
 import NCMCombobox from './NCMCombobox';
+import DuimpCadeiaDespachoPanel from './duimp/DuimpCadeiaDespachoPanel';
 import DuimpErrorCasesSection from './duimp/DuimpErrorCasesSection';
 import DuimpFiscalRequirementSection from './duimp/DuimpFiscalRequirementSection';
 import DuimpGuidedPracticeSection from './duimp/DuimpGuidedPracticeSection';
@@ -1369,6 +1370,8 @@ export default function DUIMPModule({
             </button>
           </div>
           <div className="gov-card-body">
+            <DuimpCadeiaDespachoPanel activeOperation={activeOperation} navigateTo={navigateTo} />
+
             {errors.itensEmpty && <div className="gov-alert gov-alert-danger"><AlertCircle size={16} /><span>{errors.itensEmpty}</span></div>}
 
             {formData.itens.length === 0 ? (
