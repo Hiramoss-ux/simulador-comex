@@ -23,6 +23,8 @@ import {
 } from '../services/siscargaService';
 import { armadores, portosInternacionais } from '../data/logistica';
 import { extrairSementeCenario } from '../services/scenarioSeedService';
+import { resumirRiscos } from '../services/scenarioRiskService';
+import PainelRiscosCenario from './PainelRiscosCenario';
 
 const BRL = valor =>
   Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -75,7 +77,14 @@ function ceDemonstracao(activeOperation, activeEmpresa) {
     tipoNavegacao: 'LONGO_CURSO',
   });
 
-  return aplicarBloqueio(ce, 'AFRMM', 'AFRMM e TUM ainda não recolhidos no Mercante.');
+  const comAfrmm = aplicarBloqueio(ce, 'AFRMM', 'AFRMM e TUM ainda não recolhidos no Mercante.');
+
+  // Os riscos do cenário viram bloqueio de verdade, com o motivo e o caminho
+  // de saída — em vez de ficarem só no enunciado do caso.
+  return resumirRiscos(activeOperation).bloqueios.reduce(
+    (atual, bloqueio) => aplicarBloqueio(atual, bloqueio.tipo, bloqueio.motivo),
+    comAfrmm,
+  );
 }
 
 /**
@@ -271,6 +280,8 @@ export default function SiscargaModule({ activeEmpresa, activeOperation, saveDoc
           <strong> carga não é entregue com AFRMM em aberto</strong>, mesmo já desembaraçada.
         </span>
       </div>
+
+      <PainelRiscosCenario activeOperation={activeOperation} compacto />
 
       <div className="gov-tabs" style={{ marginBottom: 16 }}>
         <button className={`gov-tab ${tab === 'carga' ? 'active' : ''}`} onClick={() => setTab('carga')}>

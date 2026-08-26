@@ -22,6 +22,7 @@ import { useDuimpState } from '../hooks/useDuimpState';
 import { empresasBrasileiras, empresasEstrangeiras } from '../data/empresas';
 import NCMCombobox from './NCMCombobox';
 import DuimpCadeiaDespachoPanel from './duimp/DuimpCadeiaDespachoPanel';
+import { resumirRiscos } from '../services/scenarioRiskService';
 import DuimpErrorCasesSection from './duimp/DuimpErrorCasesSection';
 import DuimpFiscalRequirementSection from './duimp/DuimpFiscalRequirementSection';
 import DuimpGuidedPracticeSection from './duimp/DuimpGuidedPracticeSection';
@@ -110,7 +111,15 @@ const CANAIS_INFO = {
   },
 };
 
-function sortearCanal(formData) {
+/**
+ * Sorteia o canal ponderando país de origem, valor e — quando a operação veio
+ * do Gerador de Cenários — os riscos daquele cenário.
+ *
+ * O cenário aumenta a chance, não decide o canal: é assim na parametrização
+ * real, em que o perfil de risco influencia sem ser determinístico. Por isso
+ * `ajusteCenario` entra como deslocamento de peso, não como resultado fixo.
+ */
+function sortearCanal(formData, ajusteCenario = { amarelo: 0, vermelho: 0, cinza: 0 }) {
   // Países com maior histórico de risco nas importações
   const highRiskCountries = ['NG', 'BD', 'PK', 'IR', 'KP'];
   const medRiskCountries = ['CN', 'VN', 'IN', 'TW'];
@@ -131,7 +140,16 @@ function sortearCanal(formData) {
   if (isHighValue) { verde -= 0.12; amarelo += 0.06; vermelho += 0.05; cinza += 0.01; }
   else if (isMedValue) { verde -= 0.05; amarelo += 0.03; vermelho += 0.02; }
 
-  const rand = Math.random();
+  amarelo += ajusteCenario.amarelo || 0;
+  vermelho += ajusteCenario.vermelho || 0;
+  cinza += ajusteCenario.cinza || 0;
+
+  // O verde absorve o deslocamento; normalizamos para o sorteio continuar
+  // válido mesmo com muitos riscos somados.
+  verde = Math.max(0, 1 - amarelo - vermelho - cinza);
+  const total = verde + amarelo + vermelho + cinza;
+  const rand = Math.random() * total;
+
   if (rand < verde) return 'VERDE';
   if (rand < verde + amarelo) return 'AMARELO';
   if (rand < verde + amarelo + vermelho) return 'VERMELHO';
@@ -716,7 +734,7 @@ export default function DUIMPModule({
     const totalCIF = formData.itens.reduce((s, i) => {
       return s + (parseFloat(i.valorVMLE) || 0) + (parseFloat(i.valorFrete) || 0) + (parseFloat(i.valorSeguro) || 0);
     }, 0);
-    const canal = sortearCanal(formData);
+    const canal = sortearCanal(formData, resumirRiscos(activeOperation).ajusteCanal);
     const nova = {
       numero, data: new Date().toISOString().slice(0, 10),
       importador: formData.razaoSocial, cnpj: formData.cnpjImportador,

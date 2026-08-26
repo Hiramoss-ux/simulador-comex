@@ -30,6 +30,8 @@ import {
 } from '../services/lpcoService';
 import { ORGAOS_ANUENTES, getOrgaoAnuente, sugerirAnuentesPorNCM } from '../data/anuentes/orgaosAnuentes';
 import { extrairSementeCenario } from '../services/scenarioSeedService';
+import { exigenciasDoCenario, riscosDaOperacao } from '../services/scenarioRiskService';
+import PainelRiscosCenario from './PainelRiscosCenario';
 
 const GRAVIDADE_BADGE = {
   alta: 'gov-badge-danger',
@@ -75,7 +77,18 @@ function pedidoDemonstracao(activeOperation, activeEmpresa) {
     dados,
   });
 
-  return iniciarAnalise(registrarPedido(pedido));
+  const emAnalise = iniciarAnalise(registrarPedido(pedido));
+
+  // O cenário deixa de ser enunciado: o risco que ele descreve vira exigência
+  // de verdade, com o texto do anuente e a origem visível para o usuário.
+  const doCenario = exigenciasDoCenario(riscosDaOperacao(activeOperation), emAnalise.orgaoId);
+  if (doCenario.length === 0) return emAnalise;
+
+  return doCenario.reduce((atual, item) => {
+    const exigencia = listarExigenciasPossiveis(atual.orgaoId).find(e => e.id === item.exigenciaId);
+    if (!exigencia) return atual;
+    return registrarExigencia(atual, { ...exigencia, origemCenario: item.riscoLabel });
+  }, emAnalise);
 }
 
 /**
@@ -200,6 +213,8 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
           )}
         </div>
       </div>
+
+      <PainelRiscosCenario activeOperation={activeOperation} />
 
       <div className="gov-tabs" style={{ marginBottom: 16 }}>
         <button className={`gov-tab ${tab === 'pedidos' ? 'active' : ''}`} onClick={() => setTab('pedidos')}>
