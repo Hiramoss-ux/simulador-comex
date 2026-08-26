@@ -2,6 +2,7 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { Search, AlertCircle, ShieldCheck, Tag, Plus, Trash2, Edit3, Save, X, PackagePlus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNCMList } from '../utils/useNCMList';
 import { readJsonStorage, STORAGE_KEYS, writeJsonStorage } from '../constants/storage';
+import { AVISO_TEC_DESCONHECIDA, rotularTEC, temTEC } from '../services/ncmTecService';
 
 const PAGE_SIZE = 50;
 
@@ -189,7 +190,7 @@ export default function NCMConsulta() {
                   </td>
                   <td style={{ maxWidth: 300 }}>{n.desc}</td>
                   <td><span className="gov-badge gov-badge-neutral">{n.unit}</span></td>
-                  <td style={{ fontWeight: 600, textAlign: 'center' }}>{n.tec}%</td>
+                  <td style={{ fontWeight: 600, textAlign: 'center' }}>{rotularTEC(n)}</td>
                   <td style={{ textAlign: 'center' }}>{typeof n.ipiOriginal === 'string' && n.ipiOriginal === 'NT' ? 'NT' : `${n.ipi}%`}</td>
                   <td style={{ textAlign: 'center' }}>{n.pis}%</td>
                   <td style={{ textAlign: 'center' }}>{n.cofins}%</td>
@@ -278,7 +279,7 @@ export default function NCMConsulta() {
               <div className="gov-form-row cols-3" style={{ marginTop: 16 }}>
                 <div style={{ background: '#F8FAFB', padding: 12, borderRadius: 6, textAlign: 'center' }}>
                   <div style={{ fontSize: 11, color: '#888', marginBottom: 4 }}>Alíq. TEC (II)</div>
-                  <div style={{ fontSize: 22, fontWeight: 800, color: '#071D41' }}>{selectedNCM.tec}%</div>
+                  <div style={{ fontSize: 22, fontWeight: 800, color: temTEC(selectedNCM) ? '#071D41' : '#B45309' }}>{rotularTEC(selectedNCM)}</div>
                 </div>
                 <div style={{ background: '#F8FAFB', padding: 12, borderRadius: 6, textAlign: 'center' }}>
                   <div style={{ fontSize: 11, color: '#888', marginBottom: 4 }}>Alíq. IPI</div>

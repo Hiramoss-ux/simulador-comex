@@ -15,13 +15,19 @@ ncmListBase.forEach(n => enrichedMap.set(n.code, n));
 function buildFullList(customNCMs = []) {
   const map = new Map();
 
-  // 1. Base TIPI — todas as 11 mil+ NCMs com defaults
+  // 1. Base TIPI — todas as 11 mil+ NCMs.
+  //
+  // A TIPI traz código, descrição e IPI. NÃO traz a TEC. Marcar tec como null
+  // é o que separa "alíquota zero" de "alíquota desconhecida": antes gravávamos
+  // 0 aqui e o simulador apresentava II de R$ 0,00 como cálculo concluído para
+  // quase toda NCM. Ver ncmTecService.
   tipiData.forEach(t => {
     map.set(t.code, {
       code: t.code,
       desc: t.desc,
       unit: 'KG',
-      tec: 0,
+      tec: null,
+      tecOrigem: 'desconhecida',
       ipi: t.ipi === 'NT' ? 0 : (typeof t.ipi === 'number' ? t.ipi : 0),
       ipiOriginal: t.ipi, // preserve 'NT' flag
       pis: 2.10,
@@ -30,9 +36,9 @@ function buildFullList(customNCMs = []) {
     });
   });
 
-  // 2. NCMs enriquecidas — sobrescreve com dados fiscais detalhados
+  // 2. NCMs enriquecidas — alíquotas conferidas à mão contra a TEC vigente.
   ncmListBase.forEach(n => {
-    map.set(n.code, { ...n });
+    map.set(n.code, { ...n, tecOrigem: n.tecOrigem || 'curada' });
   });
 
   // 3. Custom NCMs do localStorage — sobrescreve tudo

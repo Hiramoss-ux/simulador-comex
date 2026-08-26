@@ -4,6 +4,7 @@ import { moedas } from '../data/comexReferenceData';
 import { ICMS_PADRAO, TAXA_SISCOMEX_FIXA } from '../data/declarationSamples';
 import { getFullNCMList } from '../utils/useNCMList';
 import NCMCombobox from './NCMCombobox';
+import { AVISO_TEC_DESCONHECIDA, aliquotaII, rotularTEC } from '../services/ncmTecService';
 import {
   REGIMES_PIS_COFINS,
   calcularTributosImportacao,
@@ -36,7 +37,7 @@ export default function CustoSimulador() {
 
     const cif = fob + frete + seguro;
     const cifBRL = cif * taxa;
-    const aliqII = ncmData?.tec || 0;
+    const { aliquota: aliqII, apurado: iiApurado } = aliquotaII(ncmData);
     const aliqIPI = ncmData?.ipi || 0;
 
     const regimeSugerido = sugerirRegimePisCofins(form.ncm);
@@ -67,6 +68,7 @@ export default function CustoSimulador() {
       taxaSiscomex: tributos.taxaSiscomex,
       totalTributos: tributos.totalTributos,
       custoTotal: tributos.custoTotal,
+      iiApurado,
       percTributos,
       regimeAplicado,
       regimeSugerido,
@@ -199,6 +201,11 @@ export default function CustoSimulador() {
                     <div>
                       <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', opacity: 0.7 }}>Custo Total Estimado</div>
                       <div style={{ fontSize: 28, fontWeight: 800 }}>R$ {fmt(result.custoTotal)}</div>
+                      {!result.iiApurado && (
+                        <div style={{ fontSize: 11, color: '#B45309', marginTop: 6, lineHeight: 1.5, maxWidth: 320 }}>
+                          Total parcial: o Imposto de Importação não entrou na conta porque a TEC desta NCM não foi conferida.
+                        </div>
+                      )}
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontSize: 11, opacity: 0.7 }}>Carga tributária</div>

@@ -34,6 +34,7 @@ import DuimpWizardSteps from './duimp/DuimpWizardSteps';
 import { readJsonStorage, STORAGE_KEYS, writeJsonStorage } from '../constants/storage';
 import { removeDuimpDraft } from '../services/duimpDraftService';
 import { exportSimplePdf } from '../utils/pdfExport';
+import { AVISO_TEC_DESCONHECIDA, aliquotaII, rotularTEC } from '../services/ncmTecService';
 import {
   DUIMP_DECISION_OPTIONS,
   DUIMP_ERROR_CASES,
@@ -677,7 +678,7 @@ export default function DUIMPModule({
     const taxa = moedaObj?.taxaCambio || 1;
     const cifBRL = cif * taxa;
 
-    const aliqII = ncmData?.tec || 0;
+    const { aliquota: aliqII, apurado: iiApurado } = aliquotaII(ncmData);
     const aliqIPI = ncmData?.ipi || 0;
     const aliqPIS = ncmData?.pis || 0;
     const aliqCOFINS = ncmData?.cofins || 0;
@@ -690,7 +691,7 @@ export default function DUIMPModule({
     const baseICMS = (cifBRL + ii + ipi + pis + cofins) / (1 - icmsRate / 100);
     const icms = baseICMS * (icmsRate / 100);
 
-    return { cif, cifBRL, ii, ipi, pis, cofins, icms, aliqII, aliqIPI, aliqPIS, aliqCOFINS, taxa };
+    return { cif, cifBRL, ii, ipi, pis, cofins, icms, aliqII, aliqIPI, aliqPIS, aliqCOFINS, taxa, iiApurado };
   };
 
   const addItem = useCallback(() => {
@@ -1409,7 +1410,7 @@ export default function DUIMPModule({
                       <div className="item-meta">
                         Qtd: {item.quantidade} {item.unidade} | VMLE: {parseFloat(item.valorVMLE).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} {formData.moeda}
                         | CIF: {trib.cif.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} {formData.moeda}
-                        | II: {trib.aliqII}% | IPI: {trib.aliqIPI}%
+                        | II: {trib.iiApurado ? `${trib.aliqII}%` : 'n/d'} | IPI: {trib.aliqIPI}%
                       </div>
                     </div>
                     <button className="gov-btn gov-btn-sm gov-btn-danger" onClick={() => removeItem(item.id)}><Trash2 size={14} /></button>
@@ -1457,7 +1458,10 @@ export default function DUIMPModule({
                         <div className="cost-result-item" style={{ fontWeight: 700 }}><label>CIF (BRL)</label><span>R$ {t.cifBRL.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span></div>
                       </div>
                       <div>
-                        <div className="cost-result-item"><label>II ({t.aliqII}%)</label><span>R$ {t.ii.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span></div>
+                        <div className="cost-result-item">
+                        <label>II {t.iiApurado ? `(${t.aliqII}%)` : '— não apurado'}</label>
+                        <span>{t.iiApurado ? `R$ ${t.ii.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : 'TEC não disponível'}</span>
+                      </div>
                         <div className="cost-result-item"><label>IPI ({t.aliqIPI}%)</label><span>R$ {t.ipi.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span></div>
                         <div className="cost-result-item"><label>PIS ({t.aliqPIS}%)</label><span>R$ {t.pis.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span></div>
                         <div className="cost-result-item"><label>COFINS ({t.aliqCOFINS}%)</label><span>R$ {t.cofins.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span></div>

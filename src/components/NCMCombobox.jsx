@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
+import { rotularTEC } from '../services/ncmTecService';
 
 function normalize(value) {
   return String(value ?? '')
@@ -188,7 +189,7 @@ export default function NCMCombobox({
 
       {selectedNcm && (
         <div style={{ marginTop: 6, fontSize: 11, color: '#475569', lineHeight: 1.35 }}>
-          IPI: {selectedNcm.ipiOriginal ?? selectedNcm.ipi ?? 0}% | TEC: {selectedNcm.tec ?? 0}% | Unidade: {selectedNcm.unit || 'KG'}
+          IPI: {selectedNcm.ipiOriginal ?? selectedNcm.ipi ?? 0}% | TEC: {rotularTEC(selectedNcm)} | Unidade: {selectedNcm.unit || 'KG'}
         </div>
       )}
     </div>
