@@ -4,6 +4,8 @@ import {
   ExternalLink, ListChecks, XCircle, Hash, Layers, Info,
 } from 'lucide-react';
 import { AMBIENTE_TREINAMENTO, TRILHAS, getTrilha } from '../data/instrucaoAduaneira';
+import { telasDaTrilha } from '../data/telasPortalUnico';
+import MockupTelaPortal from './MockupTelaPortal';
 
 const ICONES = {
   due: FileText,
@@ -63,6 +65,7 @@ function ListaRegras({ regras }) {
 export default function InstrucaoAduaneiraModule({ navigateTo }) {
   const [trilhaId, setTrilhaId] = useState('due');
   const trilha = useMemo(() => getTrilha(trilhaId), [trilhaId]);
+  const telas = useMemo(() => telasDaTrilha(trilhaId), [trilhaId]);
 
   if (!trilha) return null;
 
@@ -135,6 +138,16 @@ export default function InstrucaoAduaneiraModule({ navigateTo }) {
             <p style={{ fontSize: 12, lineHeight: 1.65, margin: '5px 0 0' }}>{trilha.alertaPrincipal.texto}</p>
           </div>
         </div>
+      )}
+
+      {telas.length > 0 && (
+        <Bloco titulo="A tela real do Portal Único" icone={Layers}>
+          <p style={{ fontSize: 12, color: '#555', lineHeight: 1.6, marginBottom: 14 }}>
+            Reprodução das telas que aparecem no manual: ordem dos campos, agrupamento, abas, quais campos são
+            obrigatórios e onde ficam os botões. O texto do manual perde o asterisco de obrigatoriedade — a tela não.
+          </p>
+          {telas.map(tela => <MockupTelaPortal key={tela.id} tela={tela} />)}
+        </Bloco>
       )}
 
       {trilha.passos && (

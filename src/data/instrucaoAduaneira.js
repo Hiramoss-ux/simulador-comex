@@ -482,12 +482,14 @@ export const TRILHAS = [
     campos: [
       { nome: 'CPF/CNPJ raiz responsável', regra: 'Só as empresas em que o usuário é Gestor no Catálogo.', obrigatorio: true },
       { nome: 'País', regra: 'País do operador estrangeiro.', obrigatorio: true },
-      { nome: 'Número de identificação (TIN)', regra: 'Opcional, mas decisivo. Único por operador.', obrigatorio: false },
+      { nome: 'Número de identificação (TIN)', regra: 'Opcional na inclusão comum; a tela de inclusão com data retroativa o traz como obrigatório. Único por operador.', obrigatorio: false },
       { nome: 'Nome', regra: 'Nome da empresa.', obrigatorio: true },
       { nome: 'E-mail de contato', regra: 'Contato da empresa.', obrigatorio: false },
       { nome: 'Código interno', regra: 'Código do fabricante nos controles logísticos ou de fornecedores do importador.', obrigatorio: false },
       { nome: 'Código postal', regra: 'ZIP code, somente números, sem hífen.', obrigatorio: false },
-      { nome: 'Logradouro, Cidade, Subdivisão', regra: 'Endereço; a subdivisão (estado ou província) depende da cidade selecionada.', obrigatorio: false },
+      { nome: 'Logradouro', regra: 'Endereço do operador estrangeiro.', obrigatorio: true },
+      { nome: 'Cidade', regra: 'Cidade do operador estrangeiro.', obrigatorio: true },
+      { nome: 'Subdivisão (Estado, província)', regra: 'A lista depende da cidade selecionada.', obrigatorio: false },
       { nome: 'Identificação adicional', regra: 'Outros identificadores de agências emissoras diversas.', obrigatorio: false },
     ],
 
