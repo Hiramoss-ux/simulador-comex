@@ -1,24 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { SITUACAO, avaliarCadeiaDespacho } from './despachoChainService';
 import { criarCE, registrarPagamentoAFRMM, registrarPresencaCarga } from './siscargaService';
-import { criarPedidoLPCO, deferir, iniciarAnalise, registrarExigencia, submeterPedido } from './lpcoService';
+import { criarPedidoLPCO, deferir, iniciarAnalise, registrarExigencia, registrarPedido } from './lpcoService';
 
 const DADOS_MAPA = {
   ncm: '0802.12.00',
-  mercadoria: 'Amendoa sem casca',
-  nomeCientifico: 'Prunus dulcis',
+  produtoCatalogo: '0000000045',
+  produtoVersao: 2,
+  fabricante: 'Fabricante cadastrado no Operador Estrangeiro',
   paisOrigem: 'US',
-  fabricante: 'California Almond Growers',
-  peso: '20000',
+  paisAquisicao: 'US',
+  quantidade: 20000,
 };
 
 function lpcoDeferido() {
-  return deferir(iniciarAnalise(submeterPedido(criarPedidoLPCO({ modeloId: 'I-MAPA-VEG', dados: DADOS_MAPA }))));
+  return deferir(iniciarAnalise(registrarPedido(criarPedidoLPCO({ modeloId: 'I-MAPA-VEG', dados: DADOS_MAPA }))));
 }
 
 function lpcoEmExigencia() {
-  const pedido = iniciarAnalise(submeterPedido(criarPedidoLPCO({ modeloId: 'I-MAPA-VEG', dados: DADOS_MAPA })));
-  return registrarExigencia(pedido, { id: 'x1', texto: 'Certificado sem nome cientifico.', gravidade: 'alta', prazoDias: 10 });
+  const pedido = iniciarAnalise(registrarPedido(criarPedidoLPCO({ modeloId: 'I-MAPA-VEG', dados: DADOS_MAPA })));
+  return registrarExigencia(pedido, { id: 'x1', texto: 'Certificado sem nome cientifico.', gravidade: 'alta' });
 }
 
 function cargaPronta() {

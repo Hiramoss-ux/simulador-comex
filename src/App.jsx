@@ -48,6 +48,7 @@ const Quiz                = lazy(() => import('./components/Quiz'));
 const EstudosCaso         = lazy(() => import('./components/EstudosCaso'));
 const LinhaTempoLegislativa = lazy(() => import('./components/LinhaTempoLegislativa'));
 const ModoTreinamentoGuiado = lazy(() => import('./components/ModoTreinamentoGuiado'));
+const InstrucaoAduaneiraModule = lazy(() => import('./components/InstrucaoAduaneiraModule'));
 const CertificadoOrigemModule = lazy(() => import('./components/CertificadoOrigemModule'));
 const OMCRegulacaoModule  = lazy(() => import('./components/OMCRegulacaoModule'));
 const MarketingInternacionalModule = lazy(() => import('./components/MarketingInternacionalModule'));
@@ -107,6 +108,7 @@ const MODULE_COMPONENTS = {
   direitoInternacional: { icon: ShieldAlert, component: DireitoInternacionalModule },
   dossiesOperacionais: { icon: FileText, component: DossiesOperacionaisModule },
   treinamentoGuiado: { icon: BookOpen, component: ModoTreinamentoGuiado },
+  instrucaoAduaneira: { icon: BookOpen, component: InstrucaoAduaneiraModule },
   glossario: { icon: BookOpen, component: Glossario },
   quiz: { icon: HelpCircle, component: Quiz },
 };

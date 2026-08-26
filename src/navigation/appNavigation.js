@@ -31,6 +31,7 @@ export const MODULE_DEFINITIONS = {
   direitoInternacional: { label: 'Direito e Contratos' },
   dossiesOperacionais: { label: 'Dossiês Operacionais' },
   treinamentoGuiado: { label: 'Modo Treinamento Guiado' },
+  instrucaoAduaneira: { label: 'Instrução Aduaneira' },
   glossario: { label: 'Glossário COMEX' },
   quiz: { label: 'Quiz por Tema' },
 };
@@ -44,6 +45,7 @@ export const MENU_STRUCTURE = [
     icon: 'BookOpen',
     children: [
       { key: 'treinamentoGuiado' },
+      { key: 'instrucaoAduaneira' },
       { key: 'glossario' },
       { key: 'estudosCaso' },
       { key: 'quiz' },

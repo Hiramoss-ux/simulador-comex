@@ -6,25 +6,27 @@ import {
 import {
   CATALOGO_EXIGENCIAS,
   MODELOS_LPCO,
-  MOMENTOS_ANUENCIA,
+  PRAZO_CANCELAMENTO_AUTOMATICO_DIAS,
   STATUS_LPCO,
   STATUS_LPCO_INFO,
   avaliarTratamentoAdministrativo,
   cancelar,
+  confirmarPagamentoTaxa,
   contarExigenciasAbertas,
   criarPedidoLPCO,
-  cumprirExigencia,
   deferir,
   getModeloLPCO,
   iniciarAnalise,
   indeferir,
+  interporRecurso,
   listarExigenciasPossiveis,
   registrarExigencia,
+  registrarPedido,
+  responderExigencia,
   rotularCampo,
-  submeterPedido,
   sugerirModelosPorNCM,
   validarPedido,
-  vincularDeclaracao,
+  vincularDuimp,
 } from '../services/lpcoService';
 import { ORGAOS_ANUENTES, getOrgaoAnuente, sugerirAnuentesPorNCM } from '../data/anuentes/orgaosAnuentes';
 
@@ -42,15 +44,16 @@ function pedidoDemonstracao() {
     cnpjRequerente: '12.345.678/0001-90',
     dados: {
       ncm: '0802.12.00',
-      mercadoria: 'Amêndoa sem casca',
-      nomeCientifico: 'Prunus dulcis',
+      produtoCatalogo: '0000000045',
+      produtoVersao: 2,
+      fabricante: 'Fabricante cadastrado no Operador Estrangeiro',
       paisOrigem: 'US',
-      fabricante: 'California Almond Growers',
-      peso: '20000',
+      paisAquisicao: 'US',
+      quantidade: 20000,
     },
   });
 
-  return iniciarAnalise(submeterPedido(pedido));
+  return iniciarAnalise(registrarPedido(pedido));
 }
 
 function BadgeStatus({ status }) {
@@ -112,7 +115,7 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
   };
 
   const validacaoSelecionado = selecionado ? validarPedido(selecionado) : null;
-  const momento = selecionado ? MOMENTOS_ANUENCIA[selecionado.momento] : null;
+  const previo = Boolean(selecionado?.previoAoEmbarque);
   const orgaoSelecionado = selecionado ? getOrgaoAnuente(selecionado.orgaoId) : null;
 
   return (
@@ -220,12 +223,21 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
                   {STATUS_LPCO_INFO[selecionado.status]?.descricao}
                 </div>
 
-                {momento && (
-                  <div className={`gov-alert ${momento.id === 'PREVIA_EMBARQUE' ? 'gov-alert-warning' : 'gov-alert-info'}`} style={{ marginTop: 12, alignItems: 'flex-start' }}>
+                {selecionado && (
+                  <div className={`gov-alert ${previo ? 'gov-alert-warning' : 'gov-alert-info'}`} style={{ marginTop: 12, alignItems: 'flex-start' }}>
                     <AlertTriangle size={16} />
                     <div>
-                      <strong>{momento.label}.</strong> {momento.descricao}
-                      <div style={{ fontSize: 11, marginTop: 4, lineHeight: 1.6 }}>{momento.alerta}</div>
+                      <strong>{previo ? 'Modelo prévio ao embarque.' : 'Anuência antes do despacho.'}</strong>{' '}
+                      {previo
+                        ? 'O deferimento precisa ser anterior ao embarque no exterior.'
+                        : 'Pode ser obtida com a carga já embarcada, antes do desembaraço.'}
+                      <div style={{ fontSize: 11, marginTop: 4, lineHeight: 1.6 }}>
+                        Impede o desembaraço: <strong>{selecionado.impedeDesembaraco ? 'sim' : 'não'}</strong>
+                        {' · '}Passível de inspeção: <strong>{selecionado.passivelInspecao ? 'sim' : 'não'}</strong>
+                        {' · '}Exige taxa: <strong>{selecionado.requerTaxa ? 'sim' : 'não'}</strong>
+                        {' · '}Retificável: <strong>{selecionado.retificavel}</strong>
+                        {' · '}TA <strong>{selecionado.numeroTA}</strong>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -263,10 +275,13 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
                   </div>
                 )}
 
-                {selecionado.declaracaoVinculada && (
+                {selecionado.duimpsVinculadas.length > 0 && (
                   <div className="gov-alert gov-alert-success" style={{ marginTop: 12 }}>
                     <Link2 size={16} />
-                    <span>Vinculado à declaração <strong>{selecionado.declaracaoVinculada}</strong>. Válido até {selecionado.validoAte}.</span>
+                    <span>
+                      Vinculado a <strong>{selecionado.duimpsVinculadas.map(d => d.numero).join(', ')}</strong>.
+                      {selecionado.fimVigencia && <> Vigente até {selecionado.fimVigencia}.</>}
+                    </span>
                   </div>
                 )}
               </div>
@@ -276,8 +291,14 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button className="gov-btn gov-btn-primary gov-btn-sm"
                     disabled={selecionado.status !== STATUS_LPCO.RASCUNHO}
-                    onClick={() => aplicar(submeterPedido, `Pedido ${selecionado.numero} submetido ao ${selecionado.orgaoSigla}.`)}>
-                    <Send size={14} /> Submeter ao órgão
+                    onClick={() => aplicar(registrarPedido, `Pedido ${selecionado.numero} registrado no Portal Único.`)}>
+                    <Send size={14} /> Registrar pedido
+                  </button>
+
+                  <button className="gov-btn gov-btn-outline gov-btn-sm"
+                    disabled={selecionado.status !== STATUS_LPCO.AGUARDANDO_PAGAMENTO}
+                    onClick={() => aplicar(confirmarPagamentoTaxa, `Taxa de anuência confirmada no LPCO ${selecionado.numero}.`)}>
+                    Confirmar taxa
                   </button>
 
                   <button className="gov-btn gov-btn-outline gov-btn-sm"
@@ -302,12 +323,28 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
                   </button>
 
                   <button className="gov-btn gov-btn-outline gov-btn-sm"
-                    disabled={selecionado.status !== STATUS_LPCO.DEFERIDO || Boolean(selecionado.declaracaoVinculada)}
+                    disabled={selecionado.status !== STATUS_LPCO.INDEFERIDO}
                     onClick={() => aplicar(
-                      pedido => vincularDeclaracao(pedido, activeOperation?.documentos?.duimp?.numero || '25BR00001234567'),
-                      `LPCO ${selecionado.numero} vinculado à declaração.`,
+                      pedido => interporRecurso(pedido, 'Recurso apresentado pelo importador.'),
+                      `Recurso interposto no LPCO ${selecionado.numero}.`,
                     )}>
-                    <Link2 size={14} /> Vincular à declaração
+                    Recorrer
+                  </button>
+
+                  <button className="gov-btn gov-btn-outline gov-btn-sm"
+                    disabled={selecionado.status !== STATUS_LPCO.DEFERIDO}
+                    onClick={() => aplicar(
+                      pedido => vincularDuimp(pedido, {
+                        numero: activeOperation?.documentos?.duimp?.numero || '26BR0001126569',
+                        dataRegistro: new Date().toISOString().slice(0, 10),
+                        produtoCodigo: pedido.dados.produtoCatalogo,
+                        produtoVersao: pedido.dados.produtoVersao,
+                        paisAquisicao: pedido.dados.paisAquisicao,
+                        quantidade: Number(pedido.dados.quantidade) || 0,
+                      }),
+                      `LPCO ${selecionado.numero} vinculado à Duimp.`,
+                    )}>
+                    <Link2 size={14} /> Vincular à Duimp
                   </button>
 
                   <button className="gov-btn gov-btn-secondary gov-btn-sm"
@@ -354,19 +391,19 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
                   {selecionado.exigencias.map(exigencia => (
                     <div key={exigencia.id} style={{
                       padding: 10, borderRadius: 8, marginBottom: 8,
-                      background: exigencia.cumpridaEm ? '#F0FDF4' : '#FFFBEB',
-                      border: `1px solid ${exigencia.cumpridaEm ? '#BBF7D0' : '#FDE68A'}`,
+                      background: exigencia.respondidaEm ? '#F0FDF4' : '#FFFBEB',
+                      border: `1px solid ${exigencia.respondidaEm ? '#BBF7D0' : '#FDE68A'}`,
                     }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
                         <div style={{ fontSize: 12, lineHeight: 1.6, color: '#333' }}>{exigencia.texto}</div>
-                        <span className={`gov-badge ${exigencia.cumpridaEm ? 'gov-badge-success' : GRAVIDADE_BADGE[exigencia.gravidade]}`} style={{ fontSize: 10, flexShrink: 0 }}>
-                          {exigencia.cumpridaEm ? 'cumprida' : `${exigencia.prazoDias}d`}
+                        <span className={`gov-badge ${exigencia.respondidaEm ? 'gov-badge-success' : GRAVIDADE_BADGE[exigencia.gravidade]}`} style={{ fontSize: 10, flexShrink: 0 }}>
+                          {exigencia.respondidaEm ? 'respondida' : `${PRAZO_CANCELAMENTO_AUTOMATICO_DIAS}d`}
                         </span>
                       </div>
 
-                      {exigencia.cumpridaEm ? (
+                      {exigencia.respondidaEm ? (
                         <div style={{ fontSize: 11, color: '#166534', marginTop: 6 }}>
-                          Resposta: {exigencia.respostaRequerente || 'sem detalhamento'}
+                          Resposta: {exigencia.resposta || 'sem detalhamento'}
                         </div>
                       ) : (
                         <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
@@ -380,12 +417,12 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
                           <button className="gov-btn gov-btn-success gov-btn-sm" style={{ flexShrink: 0 }}
                             onClick={() => {
                               aplicar(
-                                pedido => cumprirExigencia(pedido, exigencia.id, respostaExigencia[exigencia.id] || ''),
+                                pedido => responderExigencia(pedido, exigencia.id, respostaExigencia[exigencia.id] || ''),
                                 `Exigência respondida no LPCO ${selecionado.numero}.`,
                               );
                               setRespostaExigencia(prev => ({ ...prev, [exigencia.id]: '' }));
                             }}>
-                            <Check size={14} /> Cumprir
+                            <Check size={14} /> Responder
                           </button>
                         </div>
                       )}
@@ -509,20 +546,21 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
                 {sugestoesNCM.map(modelo => {
                   const orgao = getOrgaoAnuente(modelo.orgaoId);
-                  const momentoModelo = MOMENTOS_ANUENCIA[modelo.momento];
+
 
                   return (
                     <div key={modelo.id} className="gov-card" style={{ padding: 16 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
                         <span style={{ fontSize: 15, fontWeight: 800, color: '#1351B4' }}>{orgao?.sigla}</span>
-                        <span className={`gov-badge ${modelo.momento === 'PREVIA_EMBARQUE' ? 'gov-badge-warning' : 'gov-badge-info'}`} style={{ fontSize: 10 }}>
-                          {momentoModelo?.label}
+                        <span className={`gov-badge ${modelo.previoAoEmbarque ? 'gov-badge-warning' : 'gov-badge-info'}`} style={{ fontSize: 10 }}>
+                          {modelo.previoAoEmbarque ? 'prévio ao embarque' : 'antes do despacho'}
                         </span>
                       </div>
                       <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>{modelo.nome}</div>
                       <div style={{ fontSize: 11, color: '#666', lineHeight: 1.6 }}>
                         Prazo estimado: {modelo.prazoEstimadoDias} dias
-                        {modelo.exigeInspecaoFisica && ' · exige inspeção física'}
+                        {modelo.passivelInspecao && ' · passível de inspeção'}
+                        {modelo.requerTaxa && ' · exige taxa'}
                       </div>
                       <button className="gov-btn gov-btn-outline gov-btn-sm" style={{ marginTop: 10 }}
                         onClick={() => {
@@ -571,11 +609,12 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
 
               {modeloNovo && (
                 <>
-                  <div className={`gov-alert ${modeloNovo.momento === 'PREVIA_EMBARQUE' ? 'gov-alert-warning' : 'gov-alert-info'}`} style={{ marginBottom: 12, alignItems: 'flex-start' }}>
+                  <div className={`gov-alert ${modeloNovo.previoAoEmbarque ? 'gov-alert-warning' : 'gov-alert-info'}`} style={{ marginBottom: 12, alignItems: 'flex-start' }}>
                     <AlertTriangle size={16} />
                     <div>
-                      <strong>{MOMENTOS_ANUENCIA[modeloNovo.momento]?.label}.</strong>{' '}
-                      {MOMENTOS_ANUENCIA[modeloNovo.momento]?.descricao}
+                      <strong>{modeloNovo.previoAoEmbarque ? 'Modelo prévio ao embarque.' : 'Anuência antes do despacho.'}</strong>{' '}
+                      TA {modeloNovo.numeroTA} · validade padrão {modeloNovo.validadePadraoDias} dias
+                      {modeloNovo.requerTaxa && ' · exige taxa de anuência'}
                     </div>
                   </div>
 
