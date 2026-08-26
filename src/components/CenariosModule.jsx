@@ -258,6 +258,13 @@ export default function CenariosModule({
         acoesAplicadas,
         campanhaOffline: cenario.campanhaOffline || null,
         geradoEm: new Date().toISOString(),
+
+        // Sem estes três, o cenário descrevia a operação na tela e os módulos
+        // seguintes nasciam em branco. São a semente lida por scenarioSeedService.
+        mercadoria: cenario.mercadoria || null,
+        condicoesComerciais: cenario.condicoesComerciais || null,
+        logistica: cenario.logistica || null,
+        etapas: cenario.etapas || [],
       };
       const operation = createOperation(tipoOperacao, {
         nome: cenario.titulo || undefined,

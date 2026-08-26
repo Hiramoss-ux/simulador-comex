@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useDebounce } from './useDebounce';
 import { loadDuimpDraft, saveDuimpDraft } from '../services/duimpDraftService';
+import { extrairSementeCenario, montarItemDaSemente } from '../services/scenarioSeedService';
 
 function mapInvoiceItemsToDuimpItems(invoice) {
   if (!Array.isArray(invoice?.items)) return [];
@@ -34,15 +35,27 @@ function mergeDocumentsIntoDuimpForm(baseForm, activeOperation) {
   const transportDoc = documentos.bl || documentos.awb;
   const invoiceItems = mapInvoiceItemsToDuimpItems(invoice);
 
+  // A invoice manda; o cenário só preenche o que ela não trouxe.
+  const semente = extrairSementeCenario(activeOperation);
+  const itemDoCenario = montarItemDaSemente(semente);
+
+  const viaDoDocumento = documentos.awb ? '04' : documentos.bl ? '01' : null;
+
   return {
     ...baseForm,
-    incoterm: invoice?.incoterm || baseForm.incoterm,
-    moeda: invoice?.moeda || invoice?.currency || baseForm.moeda,
-    viaTransporte: documentos.awb ? '04' : documentos.bl ? '01' : baseForm.viaTransporte,
+    incoterm: invoice?.incoterm || semente?.incoterm || baseForm.incoterm,
+    moeda: invoice?.moeda || invoice?.currency || semente?.moeda || baseForm.moeda,
+    viaTransporte: viaDoDocumento || semente?.viaTransporte || baseForm.viaTransporte,
     conhecimentoCarga: transportDoc?.number || baseForm.conhecimentoCarga,
     dataChegada: transportDoc?.date || baseForm.dataChegada,
     nomeTransportador: transportDoc?.armadorNome || transportDoc?.airlineNome || baseForm.nomeTransportador,
-    itens: invoiceItems.length ? invoiceItems : baseForm.itens,
+    itens: invoiceItems.length
+      ? invoiceItems
+      : baseForm.itens?.length
+        ? baseForm.itens
+        : itemDoCenario
+          ? [itemDoCenario]
+          : baseForm.itens,
   };
 }
 

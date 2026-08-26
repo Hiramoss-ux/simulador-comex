@@ -209,11 +209,18 @@ export default function App() {
     setExpandedGroups(prev => ({ ...prev, [key]: !prev[key] }));
   }, []);
 
+  // Módulos que só existem de um lado da operação puxam o contexto para esse
+  // lado. O LPCO precisa estar aqui: seus modelos são todos de importação
+  // (numeração "I", manual Visão Importador). Sem isso, deferir um LPCO e ir
+  // para a carga criava uma segunda operação e deixava a anuência órfã —
+  // a cadeia do despacho na DUIMP nunca enxergava o LPCO.
+  const MODULOS_IMPORTACAO = ['duimp', 'li', 'di', 'siscarga', 'lpco'];
+
   const navigateTo = useCallback((key) => {
     if (key === 'due') {
       ensureOperationType('EXPORTACAO');
     }
-    if (key === 'duimp' || key === 'li' || key === 'di' || key === 'siscarga') {
+    if (MODULOS_IMPORTACAO.includes(key)) {
       ensureOperationType('IMPORTACAO');
     }
 

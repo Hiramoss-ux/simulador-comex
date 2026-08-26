@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ShieldAlert, Building, FileText, Plus, Check, X, AlertTriangle, Clock,
   Send, Gavel, Link2, History, Search, ArrowRight,
@@ -29,6 +29,7 @@ import {
   vincularDuimp,
 } from '../services/lpcoService';
 import { ORGAOS_ANUENTES, getOrgaoAnuente, sugerirAnuentesPorNCM } from '../data/anuentes/orgaosAnuentes';
+import { extrairSementeCenario } from '../services/scenarioSeedService';
 
 const GRAVIDADE_BADGE = {
   alta: 'gov-badge-danger',
@@ -36,24 +37,55 @@ const GRAVIDADE_BADGE = {
   baixa: 'gov-badge-info',
 };
 
-/** Pedido de partida, coerente com a operação real usada como gabarito do simulador. */
-function pedidoDemonstracao() {
+/**
+ * Pedido de partida. Quando a operação veio do Gerador de Cenários, nasce com a
+ * NCM e a quantidade daquele cenário; fora disso, cai no caso de referência do
+ * simulador.
+ */
+function pedidoDemonstracao(activeOperation, activeEmpresa) {
+  const semente = extrairSementeCenario(activeOperation);
+  const modelosSugeridos = semente?.ncm ? sugerirModelosPorNCM(semente.ncm, sugerirAnuentesPorNCM) : [];
+  const modeloId = modelosSugeridos[0]?.id || 'I-MAPA-VEG';
+
+  // Cada órgão exige um conjunto diferente de campos. Preenchemos todos os
+  // possíveis: o modelo escolhido depende da NCM do cenário, e faltar um campo
+  // deixaria o pedido travado em rascunho sem explicação na tela.
+  const dados = {
+    ncm: semente?.ncmFormatado || '0802.12.00',
+    produtoCatalogo: '0000000045',
+    produtoVersao: 2,
+    fabricante: activeOperation?.empresaExterior?.nome || 'Fabricante cadastrado no Operador Estrangeiro',
+    paisOrigem: 'US',
+    paisAquisicao: 'US',
+    quantidade: semente?.quantidade ?? 20000,
+    estabelecimentoHabilitado: 'Estabelecimento habilitado no país de origem',
+    finalidade: 'Comercial',
+    categoriaRegulatoria: '80 — Alimento e insumo para uso humano',
+    registroAnvisa: '1.2345.6789',
+    certificadoConformidade: 'OCP-2026-000123',
+    cadastroTecnicoFederal: 'CTF-0000001',
+    certificadoRegistro: 'CR-EX-000123',
+    licencaFuncionamento: 'LF-PF-000123',
+  };
+
   const pedido = criarPedidoLPCO({
-    modeloId: 'I-MAPA-VEG',
-    requerente: 'IMPORTADORA MODELO LTDA',
-    cnpjRequerente: '12.345.678/0001-90',
-    dados: {
-      ncm: '0802.12.00',
-      produtoCatalogo: '0000000045',
-      produtoVersao: 2,
-      fabricante: 'Fabricante cadastrado no Operador Estrangeiro',
-      paisOrigem: 'US',
-      paisAquisicao: 'US',
-      quantidade: 20000,
-    },
+    modeloId,
+    requerente: activeEmpresa?.razaoSocial || activeOperation?.empresaBR?.razaoSocial || 'IMPORTADORA MODELO LTDA',
+    cnpjRequerente: activeEmpresa?.cnpj || activeOperation?.empresaBR?.cnpj || '12.345.678/0001-90',
+    dados,
   });
 
   return iniciarAnalise(registrarPedido(pedido));
+}
+
+/**
+ * Retoma os pedidos já gravados na operação. Sem isso, cada visita ao módulo
+ * recomeçava do zero e o painel da cadeia na DUIMP lia um retrato antigo.
+ */
+function hidratarPedidos(activeOperation, activeEmpresa) {
+  const salvos = activeOperation?.documentos?.lpco;
+  if (Array.isArray(salvos) && salvos.length > 0) return salvos;
+  return [pedidoDemonstracao(activeOperation, activeEmpresa)];
 }
 
 function BadgeStatus({ status }) {
@@ -63,7 +95,7 @@ function BadgeStatus({ status }) {
 
 export default function LPCOModule({ activeEmpresa, activeOperation, saveDocument, addOperationEvent, navigateTo }) {
   const [tab, setTab] = useState('pedidos');
-  const [pedidos, setPedidos] = useState(() => [pedidoDemonstracao()]);
+  const [pedidos, setPedidos] = useState(() => hidratarPedidos(activeOperation, activeEmpresa));
   const [selecionadoNumero, setSelecionadoNumero] = useState(null);
   const [showNovo, setShowNovo] = useState(false);
   const [respostaExigencia, setRespostaExigencia] = useState({});
@@ -86,15 +118,31 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
     return sugerirModelosPorNCM(buscaNCM, sugerirAnuentesPorNCM);
   }, [buscaNCM]);
 
+  // Recarrega quando o usuário troca de operação no switcher.
+  const operacaoId = activeOperation?.id ?? null;
+  const operacaoAnterior = useRef(operacaoId);
+  useEffect(() => {
+    if (operacaoAnterior.current === operacaoId) return;
+    operacaoAnterior.current = operacaoId;
+    setPedidos(hidratarPedidos(activeOperation, activeEmpresa));
+    setSelecionadoNumero(null);
+  }, [operacaoId, activeOperation, activeEmpresa]);
+
+  /** Toda transição volta para a operação — é o que mantém o painel da cadeia vivo. */
+  const persistir = useCallback((lista) => {
+    setPedidos(lista);
+    saveDocument?.('lpco', lista);
+  }, [saveDocument]);
+
   const aplicar = useCallback((transformar, descricaoEvento) => {
     if (!selecionado) return;
 
-    setPedidos(prev => prev.map(pedido => (pedido.numero === selecionado.numero ? transformar(pedido) : pedido)));
+    persistir(pedidos.map(pedido => (pedido.numero === selecionado.numero ? transformar(pedido) : pedido)));
 
     if (descricaoEvento) {
       addOperationEvent?.({ tipo: 'LPCO', descricao: descricaoEvento });
     }
-  }, [addOperationEvent, selecionado]);
+  }, [addOperationEvent, pedidos, persistir, selecionado]);
 
   const criarNovo = () => {
     const pedido = criarPedidoLPCO({
@@ -106,11 +154,10 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
 
     if (!pedido) return;
 
-    setPedidos(prev => [pedido, ...prev]);
+    persistir([pedido, ...pedidos]);
     setSelecionadoNumero(pedido.numero);
     setShowNovo(false);
     setNovo({ modeloId: '', dados: {} });
-    saveDocument?.('lpco', pedido, { append: true });
     addOperationEvent?.({ tipo: 'LPCO', descricao: `Pedido de LPCO ${pedido.numero} criado (${pedido.orgaoSigla}).` });
   };
 
@@ -209,6 +256,11 @@ export default function LPCOModule({ activeEmpresa, activeOperation, saveDocumen
                     <div style={{ fontFamily: 'monospace', fontSize: 16, fontWeight: 800, color: '#1351B4' }}>{selecionado.numero}</div>
                     <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>
                       {selecionado.orgaoSigla} · {selecionado.modeloNome}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#555', marginTop: 4, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                      <span>NCM <strong style={{ fontFamily: 'monospace' }}>{selecionado.dados.ncm || '—'}</strong></span>
+                      <span>Produto <strong style={{ fontFamily: 'monospace' }}>{selecionado.dados.produtoCatalogo || '—'}</strong> v{selecionado.dados.produtoVersao ?? '—'}</span>
+                      {selecionado.dados.quantidade != null && <span>Qtd <strong>{selecionado.dados.quantidade}</strong></span>}
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>

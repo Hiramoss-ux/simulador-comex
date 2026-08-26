@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Ship, Anchor, Lock, Unlock, PackageCheck, Calculator, AlertTriangle,
   Plus, Check, X, ArrowRight, FileWarning, Truck, BookOpen, Layers,
@@ -22,6 +22,7 @@ import {
   removerBloqueio,
 } from '../services/siscargaService';
 import { armadores, portosInternacionais } from '../data/logistica';
+import { extrairSementeCenario } from '../services/scenarioSeedService';
 
 const BRL = valor =>
   Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -46,22 +47,28 @@ const PORTOS_BR = [
 ];
 
 /**
- * CE de partida, montado sobre a operação real de amêndoa já usada como
- * gabarito no motor de custos. Serve para o usuário ver a tela com dado
- * coerente antes de criar o próprio.
+ * CE de partida. Vindo de um cenário, carrega a mercadoria e a rota daquele
+ * caso; fora disso, cai na operação real de amêndoa usada como gabarito do
+ * motor de custos.
  */
-function ceDemonstracao() {
+function ceDemonstracao(activeOperation, activeEmpresa) {
+  const semente = extrairSementeCenario(activeOperation);
+
+  const mercadoria = semente?.descricao
+    ? `${semente.descricao}${semente.ncmFormatado ? ` — NCM ${semente.ncmFormatado}` : ''}`
+    : 'Amêndoa sem casca — NCM 0802.12.00';
+
   const ce = criarCE({
     tipo: TIPOS_CE.HOUSE.id,
     manifesto: '25MAN0004417',
     escala: '25ESC009812',
     navio: 'MSC IRINA',
-    portoOrigem: 'USOAK',
-    portoDestino: 'BRSSZ',
-    consignatario: 'IMPORTADORA MODELO LTDA',
-    cnpjConsignatario: '12.345.678/0001-90',
-    mercadoria: 'Amêndoa sem casca — NCM 0802.12.00',
-    pesoBruto: 20000,
+    portoOrigem: semente?.portoOrigem || 'USOAK',
+    portoDestino: semente?.portoDestino || 'BRSSZ',
+    consignatario: activeEmpresa?.razaoSocial || activeOperation?.empresaBR?.razaoSocial || 'IMPORTADORA MODELO LTDA',
+    cnpjConsignatario: activeEmpresa?.cnpj || activeOperation?.empresaBR?.cnpj || '12.345.678/0001-90',
+    mercadoria,
+    pesoBruto: semente?.quantidade ?? 20000,
     volumes: 1000,
     freteBase: 16950.09,
     despesasPortuarias: 1192.04,
@@ -69,6 +76,16 @@ function ceDemonstracao() {
   });
 
   return aplicarBloqueio(ce, 'AFRMM', 'AFRMM e TUM ainda não recolhidos no Mercante.');
+}
+
+/**
+ * Retoma os CE já gravados na operação. Sem isso, cada visita recomeçava do
+ * zero e a DUIMP lia um retrato antigo da carga.
+ */
+function hidratarCEs(activeOperation, activeEmpresa) {
+  const salvos = activeOperation?.documentos?.ceMercante;
+  if (Array.isArray(salvos) && salvos.length > 0) return salvos;
+  return [ceDemonstracao(activeOperation, activeEmpresa)];
 }
 
 function EtapaTrilha({ etapa, ultima }) {
@@ -115,7 +132,7 @@ function PainelImpedimentos({ titulo, resultado }) {
 
 export default function SiscargaModule({ activeEmpresa, activeOperation, saveDocument, addOperationEvent, navigateTo }) {
   const [tab, setTab] = useState('carga');
-  const [ces, setCes] = useState(() => [ceDemonstracao()]);
+  const [ces, setCes] = useState(() => hidratarCEs(activeOperation, activeEmpresa));
   const [selecionadoId, setSelecionadoId] = useState(null);
   const [showNovo, setShowNovo] = useState(false);
   const [desembaracada, setDesembaracada] = useState(false);
@@ -149,15 +166,31 @@ export default function SiscargaModule({ activeEmpresa, activeOperation, saveDoc
     [ces, selecionadoId],
   );
 
+  // Recarrega quando o usuário troca de operação no switcher.
+  const operacaoId = activeOperation?.id ?? null;
+  const operacaoAnterior = useRef(operacaoId);
+  useEffect(() => {
+    if (operacaoAnterior.current === operacaoId) return;
+    operacaoAnterior.current = operacaoId;
+    setCes(hidratarCEs(activeOperation, activeEmpresa));
+    setSelecionadoId(null);
+  }, [operacaoId, activeOperation, activeEmpresa]);
+
+  /** Toda transição volta para a operação — é o que mantém o painel da cadeia vivo. */
+  const persistir = useCallback((lista) => {
+    setCes(lista);
+    saveDocument?.('ceMercante', lista);
+  }, [saveDocument]);
+
   const atualizarSelecionado = useCallback((transformar, descricaoEvento) => {
     if (!selecionado) return;
 
-    setCes(prev => prev.map(ce => (ce.numero === selecionado.numero ? transformar(ce) : ce)));
+    persistir(ces.map(ce => (ce.numero === selecionado.numero ? transformar(ce) : ce)));
 
     if (descricaoEvento) {
       addOperationEvent?.({ tipo: 'CARGA', descricao: descricaoEvento });
     }
-  }, [addOperationEvent, selecionado]);
+  }, [addOperationEvent, ces, persistir, selecionado]);
 
   const prontidaoDeclaracao = useMemo(
     () => avaliarProntidaoParaDeclaracao(selecionado),
@@ -199,10 +232,9 @@ export default function SiscargaModule({ activeEmpresa, activeOperation, saveDoc
       ? aplicarBloqueio(ce, 'AFRMM', 'AFRMM e TUM ainda não recolhidos no Mercante.')
       : ce;
 
-    setCes(prev => [comBloqueio, ...prev]);
+    persistir([comBloqueio, ...ces]);
     setSelecionadoId(comBloqueio.numero);
     setShowNovo(false);
-    saveDocument?.('ceMercante', comBloqueio, { append: true });
     addOperationEvent?.({ tipo: 'CARGA', descricao: `CE Mercante ${comBloqueio.numero} registrado para ${comBloqueio.mercadoria || 'carga'}.` });
 
     setNovoCE({
